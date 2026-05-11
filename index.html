@@ -1,5 +1,25 @@
 <!DOCTYPE html>
 <html>
+
+<style>
+  /* Limits the width of all videos and images for better readability */
+  .publication-img img, 
+  .content video, 
+  .hero-body video {
+    max-width: 800px; /* Adjust this value to your liking */
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+  
+  /* Specifically for the teaser video */
+  .video-wrapper {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+</style>
+
 <head>
   <!-- Google tag (gtag.js) -->
   <!-- <script async src="https://www.googletagmanager.com/gtag/js?id=G-EBQX1Z64RS"></script>
@@ -174,8 +194,8 @@
 <section class="hero teaser">
   <div class="container is-max-desktop">
     <div class="hero-body">
-      <div class="video-wrapper">
-        <video id="teaser" autoplay muted loop playsinline>
+      <div class="video-wrapper" style="max-width: 700px; margin: auto;"> <!-- Added sizing here -->
+        <video id="teaser" autoplay muted loop playsinline width="100%">
           <source src="./img/excavator_teaser.mp4" type="video/mp4">
         </video>
       </div>
@@ -337,7 +357,7 @@
         <div class="columns is-centered has-text-centered">
           <div class="column">
             <div class="publication-img">
-              <img id="architecture" src="./img/overview.svg" style="width:1000px; margin-top:10px;margin-bottom:-20px;"/>
+              <img id="architecture" src="./img/overview.svg" style="width: 80%; margin-top: 10px; margin-bottom: -20px;"/>
             </div>
           </div>
         </div>
