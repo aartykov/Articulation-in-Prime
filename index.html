@@ -13,15 +13,15 @@
   
   <meta charset="utf-8">
   <meta name="description"
-        content="sim2art: Accurate Articulated Object Modeling from a Single Video
-                    using Synthetic Training Data Only">
-  <meta name="keywords" content="sim2art, articulated object, 3D reconstruction">
+        content="Articulation in Prime: Primitive-Based Articulated
+                Object Understanding from a Single Casual Video">
+  <meta name="keywords" content="Articulation in Prime, articulated object, superquadrics">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>sim2art: Accurate Articulated Object Modeling from a Single Video
-                using Synthetic Training Data Only</title>
+  <title>Articulation in Prime: Primitive-Based Articulated
+          Object Understanding from a Single Casual Video</title>
 
-  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro"
-        rel="stylesheet">
+  <!-- <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro"
+        rel="stylesheet"> -->
 
   <link rel="stylesheet" href="./static/css/bulma.min.css">
   <link rel="stylesheet" href="./static/css/bulma-carousel.min.css">
@@ -86,8 +86,8 @@
     <div class="container is-max-desktop">
       <div class="columns is-centered">
         <div class="column has-text-centered">
-          <h1 class="title is-1 publication-title">sim2art: Accurate Articulated Object Modeling from a Single Video
-                                        using Synthetic Training Data Only</h1>
+          <h1 class="title is-1 publication-title">Articulation in Prime: Primitive-Based Articulated
+                        Object Understanding from a Single Casual Video</h1>
 
           <!-- <div class="is-size-5 publication-authors">
             <span class="author-block">CVPR 2024</span>
@@ -98,7 +98,7 @@
 			<span class="author-block">
               <a href="">Tom Ravaud</a>,</span>
             <span class="author-block">
-              <a href="https://csautier.github.io/">Corentin Sautier</a>,
+              <a href=" ">Nicolás Violante Grezzi</a>,
             </span>
             <span class="author-block">
               <a href="https://vincentlepetit.github.io/">Vincent Lepetit</a>
@@ -122,12 +122,12 @@
                 </a>
               </span> -->
               <span class="link-block">
-                <a href="https://arxiv.org/abs/2512.07698"
+                <a href=" "
                    class="external-link button is-normal is-rounded is-dark">
                   <span class="icon">
                       <i class="ai ai-arxiv"></i>
                   </span>
-                  <span>arXiv</span>
+                  <span>arXiv(Coming Soon)</span>
                 </a>
               </span>
                 
@@ -176,7 +176,7 @@
     <div class="hero-body">
       <div class="video-wrapper">
         <video id="teaser" autoplay muted loop playsinline>
-          <source src="./img/drawer_6.mp4" type="video/mp4">
+          <source src="./img/excavator_teaser.mp4" type="video/mp4">
         </video>
       </div>
     </div>
@@ -190,13 +190,13 @@
       <div id="results-carousel" class="carousel results-carousel">
         <div class="item item-steve">
           <video poster="" id="steve" autoplay controls muted loop playsinline height="100%">
-            <source src="./img/box.mp4"
+            <source src="./img/chair_exp.mp4"
                     type="video/mp4">
           </video>
         </div>
         <div class="item item-chair-tp">
           <video poster="" id="chair-tp" autoplay controls muted loop playsinline height="100%">
-            <source src="./img/eyeglasses.mp4"
+            <source src="./img/globe_exp.mp4"
                     type="video/mp4">
           </video>
         </div>
@@ -208,19 +208,19 @@
         </div> -->
         <div class="item item-fullbody">
           <video poster="" id="fullbody" autoplay controls muted loop playsinline height="100%">
-            <source src="./img/laptop.mp4"
+            <source src="./img/sliding_box_exp.mp4"
                     type="video/mp4">
           </video>
         </div>
         <div class="item item-blueshirt">
           <video poster="" id="blueshirt" autoplay controls muted loop playsinline height="100%">
-            <source src="./img/drawer_6.mp4"
+            <source src="./img/excavator_teaser.mp4"
                     type="video/mp4">
           </video>
         </div>
         <div class="item item-mask">
           <video poster="" id="mask" autoplay controls muted loop playsinline height="100%">
-            <source src="./img/stapler.mp4"
+            <source src="./img/box_exp.mp4"
                     type="video/mp4">
           </video>
         </div>
@@ -240,13 +240,13 @@
         <h2 class="title is-3">Abstract</h2>
         <div class="content has-text-justified">
           <p>
-            Understanding articulated objects from monocular video is a crucial yet challenging task in robotics and digital twin creation. 
-			Existing methods often rely on complex multi-view setups, high-fidelity object scans, or fragile long-term point tracks that frequently fail in casual real-world captures. 
-			In this paper, we present sim2art, a data-driven framework that recovers the 3D part segmentation and joint parameters of articulated objects from a single monocular video captured by a freely moving camera.
-            Our core insight is a robust representation based on per-frame surface point sampling, which we augment with short-term scene flow and DINOv3 semantic features. Unlike previous works that depend on error-prone long-term correspondences, our representation is easy to obtain and exhibits a negligible difference between simulation and reality without requiring domain adaptation. 
-			Also, by construction, our method relies on single-viewpoint visibility, ensuring that the geometric representation remains consistent across synthetic and real data despite noise and occlusions. Leveraging a suitable Transformer-based architecture, sim2art is trained exclusively on synthetic data yet generalizes strongly to real-world sequences.
-            To address the lack of standardized benchmarks in the field, we introduce two datasets featuring a significantly higher diversity of object categories and instances than prior work. Our evaluations show that sim2art effectively handles large camera motions and complex articulations, outperforming state-of-the-art optimization-based and tracking-dependent methods. 
-			sim2art offers a scalable solution that can be easily extended to new object categories without the need for cumbersome real-world annotations.
+            Retrieving the 3D kinematics of articulated objects from monocular video is a fundamental challenge in computer vision. 
+            Existing methods rely on complex video setups or cues such as long-term point tracking or wide-baseline matching, but are frequently brittle under severe occlusions, rapid camera ego-motion, or weak local features. 
+            Learning-based methods, meanwhile, struggle to generalize beyond their training categories. We propose a category-agnostic optimization framework that treats articulated object understanding as a primitive-fitting problem. 
+            Geometric primitives serve as a proxy representation that avoids the pitfalls of unstable point tracks; a novel mechanism organizes them into coherent parts constrained by revolute and prismatic joints. 
+            Our formulation jointly optimizes part segmentation and joint parameters, recovering complex kinematics from a single casually captured video. A visibility-aware procedure handles partial observations and occlusions inherent to real-world data.
+            We also propose the AiP-synth and AiP-real benchmarks, featuring significant camera motion and heavy occlusions, and outperform existing methods.
+             
 		  </p>
         </div>
       </div>
@@ -326,7 +326,7 @@
     </div>
 </section> -->
 
-         <!-- comparison. -->
+  <!-- comparison. -->
         <section class="section">
   <div class="container is-max-desktop">
 
@@ -343,19 +343,21 @@
         </div>
         <div class="content has-text-justified">
           <p>
-            Our method takes as input a sequence of images, from
-			which we get the masks of the objects, the depth maps, and the camera parameters. We
-			sample 2D points over the masks, lift them to 3D, and augment them with their scene
-			flows and DINOv3 features. From this input, we predict the parts, joint parameters for
-			each part, and amounts of motion for each part and each time step.
+            Given a sequence of depth maps and camera poses extracted from a video, we backproject the frames into a sequence of partial point clouds in world coordinates. 
+            We jointly optimize a set of superquadric primitives and part assignments, where each primitive is softly assigned to a part via a differentiable allocation, and each part carries its own joint parameters (revolute or prismatic) and per-timestep motion amounts. 
+            The optimization is driven by reconstruction and scene flow losses, with regularization encouraging a sparse part and primitive decomposition.
           </p>
         </div>
   </div>
     </div></section>
-        <!--/ comparison. -->
+  <!--/ comparison. -->
+
+
+
+
 
   <!-- comparison. -->
-<section class="section">
+  <!-- <section class="section">
   <div class="container is-max-desktop">
 
     <div class="columns is-centered">
@@ -367,11 +369,7 @@
           </p>
         </div>
 		<h2 class="title is-4">Real Data</h2>
-        <!-- <div class="content has-text-justified">
-          <p>
-            We compare our method against ReArt, Articulate-Anything, Video2Articulation, FeatClust, and Artipoint.
-          </p>
-        </div> -->
+      
         <div class="content has-text-centered">
           <video id="replay-video"
                  autoplay
@@ -402,13 +400,10 @@
         </div>
 		  
         <div class="content has-text-justified">
-<!--           <p>
-           More reconstruction result can be found at <a href='./casual-adult.html'>Casual-adult</a> (10 videos), <a href='./casual-human.html'>Casual-human</a> (10 videos), 
-            <a href='./casual-cat.html'>Casual-cat</a> (11 videos), <a href='./ama.html'>AMA</a> (swing and samba of 16 videos).
-          </p> -->
+
         </div>
       </div>
-    </div></section>
+    </div></section> -->
         <!--/ comparison. -->
 
 
@@ -420,7 +415,7 @@
 	
   
     <!-- comparison. -->
-      <section class="section">
+      <!-- <section class="section">
   <div class="container is-max-desktop">
 
     <div class="columns is-centered">
@@ -445,13 +440,10 @@
           </video>
         </div>
         <div class="content has-text-justified">
-<!--           <p>
-           More reconstruction result can be found at <a href='./casual-adult.html'>Casual-adult</a> (10 videos), <a href='./casual-human.html'>Casual-human</a> (10 videos), 
-            <a href='./casual-cat.html'>Casual-cat</a> (11 videos), <a href='./ama.html'>AMA</a> (swing and samba of 16 videos).
-          </p> -->
+
         </div>
       </div>
-    </div></section>
+    </div></section> -->
         <!--/ comparison. -->
   
        
@@ -499,19 +491,9 @@ for Articulated Shape Representation</a>
 </section> -->
 
 
-<!-- <section class="section" id="BibTeX">
-  <div class="container is-max-desktop content">
-    <h2 class="title">BibTeX</h2>
-    <pre><code>@inproceedings{artykov2025sim2art,
-  title={sim2art: Accurate Articulated Object Modeling from a Single Video using Synthetic Training Data Only},
-  author={Artykov, Arslan and Ravaud, Tom and Sautier, Corentin and Lepetit, Vincent},
-  booktitle={arXiv preprint},
-  year={2025}
-}</code></pre>
-  </div>
-</section> -->
 
-<section class="section" id="BibTeX">
+
+<!-- <section class="section" id="BibTeX">
   <div class="container is-max-desktop content">
     <h2 class="title">BibTeX</h2>
     <pre><code>@article{artykov2025sim2art,
@@ -521,7 +503,7 @@ for Articulated Shape Representation</a>
   year={2025}
 }</code></pre>
   </div>
-</section>
+</section> -->
 
 
 <footer class="footer">
