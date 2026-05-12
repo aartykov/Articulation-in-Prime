@@ -417,143 +417,78 @@
   <div class="container is-max-desktop">
     <div class="columns is-centered has-text-centered">
       <div class="column is-full-width">
+        
+        <!-- Main Title -->
         <h2 class="title is-3">Results</h2> 
-        <h2
-          class="title is-4"
-          style="text-align: justify; padding-bottom: 10px"
-        >
-        Real-World Data Results
-        </h2>
+
+        <!-- --- SUBSECTION 1: REAL-WORLD DATA --- -->
+        <h3 class="title is-4" style="text-align: justify; padding-bottom: 10px">
+          Real-World Data Results
+        </h3>
         <div class="content has-text-justified">
-          <p> We evaluate the performance of Articulation in Prime (AiP) on AiP-real and Arti4D dataset.
-            We compare with four baselines: <em>Articulate-Anything</em> [1], <em>Artipoint</em> [2],  <em>Video2Articulation</em> [3], <em>ReArt</em> [4].
+          <p> We evaluate the performance of Articulation in Prime (AiP) on AiP-real and Arti4D dataset. 
+              We compare with four baselines: <em>Articulate-Anything</em> [1], <em>Artipoint</em> [2], <em>Video2Articulation</em> [3], <em>ReArt</em> [4].
           </p>
-        <!-- <p>To evaluate both accuracy and generalization, we conduct two experiments: <em>in-category</em> and <em>out-of-category</em>. 
-          In the <em>in-category</em> experiment, all learning-based methods are trained on the full ShapeNet training set (13 classes) and evaluated on the corresponding test set.
-                              In the <em>out-of-category</em> experiment, models are trained on half of the categories (airplane, bench, chair, lamp, rifle, table) and evaluated on the remaining ones (car, sofa, loudspeaker, cabinet, display, telephone, watercraft).
-                              </p> -->
-                              <!-- <p>
-                                We compare with four baselines: <em>Articulate-Anything</em> [1], <em>Artipoint</em> [2],  <em>Video2Articulation</em> [3], <em>ReArt</em> [4].
-                              </p>
-     -->
-                                        
+        </div>
 
-
-      </div>
-    </div>
-  </div>
-</div>
-      <div class="container">
-        <div class="columns is-centered ">
-          <div class="column is-full-width">
-        <div
-          class="slideshow-container"
-          style="width: 70%; margin-top: 30px"
-        >
-     
-
+        <!-- Slideshow for Real-World -->
+        <div class="slideshow-container" style="width: 80%; margin: 30px auto">
           <div class="mySlides0">
             <div class="card">
-              <div style="display: flex; align-items: center">
-                <div style="flex: 1; text-align: center;">
-                  <!-- <p><strong><font size="5">Quantitative Comparison</font></strong></p><br> -->
-                  <figure style="display: inline-block;">
-                    <video id="replay-video"
-                        autoplay
-                        loop
-                        controls
-                            muted
-                            preload
-                            playsinline
-                            width="100%">
-                        <source src="./img/real_qual_results.mp4"
-                                type="video/mp4">
+              <div style="padding: 20px;">
+                <figure>
+                  <video autoplay loop controls muted playsinline width="100%">
+                    <source src="./img/real_qual_results.mp4" type="video/mp4">
                   </video>
-                    <figcaption style="margin-top: 0.5rem;">
-                      <strong>Qualitative Results on AiP-real.</strong> Red
-                    arrows denote predicted joint axes. 'x' indicates that the
-                    method fails on the category. 
-
-
-                    </figcaption>
-                  </figure>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="mySlides0">
-            <div class="card">
-              <div style="display: flex; align-items: center">
-                <div style="flex: 1">
-                  <!-- <p><strong><font size="5">  Qualitative Comparison</font></strong> <br><br> -->
-                    <!-- Our method greatly outperforms both learned and non-learned baselines. Compared to <i>learned</i> baselines, we achieve an L2 loss <b>6x</b> smaller while using nearly half the number of primitives. 
-                    This verifies our hypothesis that leveraging local point features benefits 3D decomposition in terms of both accuracy and compactness. Against the <i>non-learned</i> baseline, we predict a similar number of primitives but achieve an L2 loss <b>19x</b> smaller. 
-                    This verifies our hypothesis that learning shape priors allows to avoid local minima which are sometimes unavoidable using pure optimization.</p>
-                    <br> -->
-                    <figure style="display: inline-block;">
-                  <img
-                    src="./img/arti4d_res.png"
-                    alt="artI4D_qualitative"
-                    width="100%"
-                  />
-                  <figcaption style="margin-top: 0.5rem;">
-                    <strong>Qualitative Results on Arti4D</strong>. Red, green, and blue arrows denote Ours,
-                      Artipoint, and Ground-Truth joint axes, respectively. For prismatic (translational) joints, only the axis
-                      direction is evaluated, while the axis location is not considered. Because Artipoint produces a large
-                      error in axis location for scene RH078, the green joint falls outside the camera frustum.
-
+                  <figcaption style="margin-top: 0.5rem;" class="has-text-justified">
+                    <strong>Qualitative Results on AiP-real.</strong> Red arrows denote predicted joint axes. 'x' indicates that the method fails.
                   </figcaption>
                 </figure>
-                </div>
               </div>
             </div>
           </div>
-          
 
-          <!-- Next and previous buttons -->
+          <div class="mySlides0">
+            <div class="card">
+              <div style="padding: 20px;">
+                <figure>
+                  <img src="./img/arti4d_res.png" alt="artI4D_qualitative" width="100%" />
+                  <figcaption style="margin-top: 0.5rem;" class="has-text-justified">
+                    <strong>Qualitative Results on Arti4D</strong>. Red, green, and blue arrows denote Ours, Artipoint, and Ground-Truth joint axes.
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+          </div>
+
           <a class="prev" onclick="plusSlides(0, -1)">&#10094;</a>
           <a class="next" onclick="plusSlides(0, 1)">&#10095;</a>
         </div>
-        <br />
 
-        <!-- The dots/circles -->
-        <div style="text-align: center">
+        <div style="text-align: center; margin-bottom: 50px;">
           <span class="dot0" onclick="currentSlide(0, 1)"></span>
           <span class="dot0" onclick="currentSlide(0, 2)"></span>
         </div>
-      </div>
-    </div>
-  </div>
 
+        <hr> <!-- Visual separator -->
 
-
-
-  <div class="container is-max-desktop">
-    <div class="columns is-centered has-text-centered">
-      <div class="column is-full-width">
-        <h2 class="title is-3">Results</h2> 
-        <h2
-          class="title is-4"
-          style="text-align: justify; padding-bottom: 10px"
-        >
-        Synthetic Data Results
-        </h2>
+        <!-- --- SUBSECTION 2: SYNTHETIC DATA --- -->
+        <h3 class="title is-4" style="text-align: justify; padding-top: 20px; padding-bottom: 10px">
+          Synthetic Data Results
+        </h3>
         <div class="content has-text-justified">
-          <p> We evaluate the performance of Articulation in Prime(AiP) on AiP-synth and Video2Articulation-S dataset.
-          </p>
+          <p> We evaluate the performance of Articulation in Prime(AiP) on AiP-synth and Video2Articulation-S dataset.</p>
           <div class="content has-text-centered">
-          <video id="replay-video"
-                 autoplay
-       			 loop
-			     controls
-                 muted
-                 preload
-                 playsinline
-                 width="100%">
-            <source src="./img/synthetic_comp.mp4"
-                    type="video/mp4">
-          </video>
+            <video autoplay loop controls muted playsinline width="100%">
+              <source src="./img/synthetic_comp.mp4" type="video/mp4">
+            </video>
+          </div>
         </div>
+
+      </div> <!-- End Column -->
+    </div> <!-- End Columns -->
+  </div> <!-- End Container -->
+</section>
 
 
        
