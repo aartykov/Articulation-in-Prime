@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!-- Google tag (gtag.js) -->
+  <!-- <script async src="https://www.googletagmanager.com/gtag/js?id=G-EBQX1Z64RS"></script>
+  <script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-EBQX1Z64RS');
+  </script> -->
+  
+  <meta charset="utf-8">
+  <meta name="description"
+        content="Articulation in Prime: Primitive-Based Articulated
+                Object Understanding from a Single Casual Video">
+  <meta name="keywords" content="Articulation in Prime, articulated object, superquadrics">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Articulation in Prime: Primitive-Based Articulated
+          Object Understanding from a Single Casual Video</title>
+
+  <!-- <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro"
+        rel="stylesheet"> -->
+
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="./static/css/bulma-carousel.min.css">
+  <link rel="stylesheet" href="./static/css/bulma-slider.min.css">
+  <link rel="stylesheet" href="./static/css/fontawesome.all.min.css">
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+  <link rel="icon" href="./static/images/favicon.svg">
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script defer src="./static/js/fontawesome.all.min.js"></script>
+  <script src="./static/js/bulma-carousel.min.js"></script>
+  <script src="./static/js/bulma-slider.min.js"></script>
+  <script src="./static/js/index.js"></script>
+
+
+  <style>
+  .mySlides0 {
+    display: none;
+    width: 100%;
+  }
+
+  .slideshow-container {
+    position: relative;
+    margin: auto;
+  }
+
+  /* Position the buttons outside the card */
+  .prev, .next {
+    cursor: pointer;
+    position: absolute;
+    top: 50%;
+    width: auto;
+    padding: 16px;
+    margin-top: -22px;
+    color: #333;
+    font-weight: bold;
+    font-size: 18px;
+    transition: 0.6s ease;
+    border-radius: 0 3px 3px 0;
+    user-select: none;
+    z-index: 100;
+  }
+
+  .next {
+    right: -50px;
+    border-radius: 3px 0 0 3px;
+  }
+
+  .prev {
+    left: -50px;
+  }
+
+  .dot0 {
+    cursor: pointer;
+    height: 13px;
+    width: 13px;
+    margin: 0 2px;
+    background-color: #bbb;
+    border-radius: 50%;
+    display: inline-block;
+    transition: background-color 0.6s ease;
+  }
+
+  .active, .dot0:hover {
+    background-color: #717171;
+  }
+</style>
+
+
+
+</head>
+<body>
+
+<!-- <nav class="navbar" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </a>
+  </div>
+  <div class="navbar-menu">
+    <div class="navbar-start" style="flex-grow: 1; justify-content: center;">
+      <a class="navbar-item" href="https://keunhong.com">
+      <span class="icon">
+          <i class="fas fa-home"></i>
+      </span>
+      </a>
+
+      <div class="navbar-item has-dropdown is-hoverable">
+        <a class="navbar-link">
+          More Research
+        </a>
+        <div class="navbar-dropdown">
+          <a class="navbar-item" href="https://hypernerf.github.io">
+            HyperNeRF
+          </a>
+          <a class="navbar-item" href="https://nerfies.github.io">
+            Nerfies
+          </a>
+          <a class="navbar-item" href="https://latentfusion.github.io">
+            LatentFusion
+          </a>
+          <a class="navbar-item" href="https://photoshape.github.io">
+            PhotoShape
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</nav> -->
+
+
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-1 publication-title">Articulation in Prime: Primitive-Based Articulated
+                        Object Understanding from a Single Casual Video</h1>
+
+          <!-- <div class="is-size-5 publication-authors">
+            <span class="author-block">CVPR 2024</span>
+        </div> -->
+          <div class="is-size-5 publication-authors">
+            <span class="author-block">
+              <a href="https://aartykov.github.io/">Arslan Artykov</a>,</span>
+			<span class="author-block">
+              <a href="">Tom Ravaud</a>,</span>
+            <span class="author-block">
+              <a href="https://nviolante25.github.io/">Nicolás Violante Grezzi</a>,
+            </span>
+            <span class="author-block">
+              <a href="https://vincentlepetit.github.io/">Vincent Lepetit</a>
+            </span>
+          </div>
+
+          <div class="is-size-5 publication-authors">
+            <span class="author-block">LIGM, École des Ponts, IP Paris, CNRS, France</span>
+          </div>
+
+          <div class="column has-text-centered">
+            <div class="publication-links">
+              <!-- PDF Link. -->
+<!--               <span class="link-block">
+                <a href="./MoDA.pdf"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="fas fa-file-pdf"></i>
+                  </span>
+                  <span>Paper</span>
+                </a>
+              </span> -->
+              <span class="link-block">
+                <a href=" "
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="ai ai-arxiv"></i>
+                  </span>
+                  <span>arXiv(Coming Soon)</span>
+                </a>
+              </span>
+                
+              <!-- Video Link. -->
+              <!-- <span class="link-block">
+                <a href="https://www.youtube.com/watch?v=6f-lyqLMbRc"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="fab fa-youtube"></i>
+                  </span>
+                  <span>Video</span>
+                </a>
+              </span> -->
+                
+              <!-- Code Link. -->
+              <span class="link-block">
+                <a href=" "
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="fab fa-github"></i>
+                  </span>
+                  <span>Code(Coming Soon)</span>
+                  </a>
+              </span>
+                
+              <!-- Dataset Link. -->
+              <!-- <span class="link-block">
+                <a href="https://huggingface.co/datasets/chaoyue7/reacto_data"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="far fa-images"></i>
+                  </span>
+                  <span>Data</span>
+                  </a> -->
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+      <div class="video-wrapper">
+        <video id="teaser" autoplay muted loop playsinline >
+          <source src="./img/teaser_results.mp4" type="video/mp4">
+        </video>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="hero is-light is-small">
+  <div class="hero-body">
+    <div class="container">
+      <div id="results-carousel" class="carousel results-carousel">
+        <div class="item item-steve">
+          <video poster="" id="steve" autoplay controls muted loop playsinline height="100%">
+            <source src="./img/chair_res.mp4"
+                    type="video/mp4">
+          </video>
+        </div>
+        <div class="item item-chair-tp">
+          <video poster="" id="chair-tp" autoplay controls muted loop playsinline height="100%">
+            <source src="./img/globe_res.mp4"
+                    type="video/mp4">
+          </video>
+        </div>
+<!--         <div class="item item-shiba">
+          <video poster="" id="shiba" autoplay controls muted loop playsinline height="100%">
+            <source src="./img/cvpr2024_demo2.mp4"
+                    type="video/mp4">
+          </video>
+        </div> -->
+        <div class="item item-fullbody">
+          <video poster="" id="fullbody" autoplay controls muted loop playsinline height="100%">
+            <source src="./img/sliding_box_res.mp4"
+                    type="video/mp4">
+          </video>
+        </div>
+        <div class="item item-blueshirt">
+          <video poster="" id="blueshirt" autoplay controls muted loop playsinline height="100%">
+            <source src="./img/excavator_res.mp4"
+                    type="video/mp4">
+          </video>
+        </div>
+        <div class="item item-mask">
+          <video poster="" id="mask" autoplay controls muted loop playsinline height="100%">
+            <source src="./img/box_res.mp4"
+                    type="video/mp4">
+          </video>
+        </div>
+        
+
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <!-- Abstract. -->
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            Retrieving the 3D kinematics of articulated objects from monocular video is a fundamental challenge in computer vision. 
+            Existing methods rely on complex video setups or cues such as long-term point tracking or wide-baseline matching, but are frequently brittle under severe occlusions, rapid camera ego-motion, or weak local features. 
+            Learning-based methods, meanwhile, struggle to generalize beyond their training categories. We propose a category-agnostic optimization framework that treats articulated object understanding as a primitive-fitting problem. 
+            Geometric primitives serve as a proxy representation that avoids the pitfalls of unstable point tracks; a novel mechanism organizes them into coherent parts constrained by revolute and prismatic joints. 
+            Our formulation jointly optimizes part segmentation and joint parameters, recovering complex kinematics from a single casually captured video. A visibility-aware procedure handles partial observations and occlusions inherent to real-world data.
+            We also propose the AiP-synth and AiP-real benchmarks, featuring significant camera motion and heavy occlusions, and outperform existing methods.
+             
+		  </p>
+        </div>
+      </div>
+    </div>
+    <!--/ Abstract. -->
+
+    <!-- Paper video. -->
+    <!-- <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Video</h2>
+	      <div class="columns is-centered has-text-centered">
+          <div class="column">
+        <div class="youtube">
+          <iframe width="930" height="525" class="elementor-video-iframe" src="https://www.youtube.com/embed/6f-lyqLMbRc?si=qsOWyhjxujh6TXmN" 
+　　　　　　frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
+       </iframe>
+
+        </div> 
+		  </div> 
+		      </div> 
+      </div>
+    </div> -->
+    <!--/ Paper video. -->
+  </div>
+
+<!--   	<center><h1>Video</h1></center>
+        <table align="center" width="700px">
+            <tbody><tr>
+
+                    <td align="center" width="700px">
+			<center>
+			    <iframe width="930" height="525" src="https://www.youtub" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </center>
+                </td>
+        </tr></tbody></table>
+	<hr> -->
+
+  <!-- Paper poster -->
+    <!-- <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Poster</h2>
+     <div class="columns is-centered has-text-centered">
+          <div class="column">
+            <div class="publication-img">
+              <img id="architecture" src="./img/cvpr2024-poster_v2.png" style="width:1000px; margin-top:10px;margin-bottom:-20px;"/>
+            </div>
+          </div>
+        </div>
+      <div class="content has-text-justified">
+            <p>
+
+            </p>
+        </div>
+      </div>
+    </div> -->
+    <!--/ Paper video. -->
+  </div>
+</section>
+  
+<!-- Highlights. -->
+<!-- <section class="hero is-light is-small">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered" style="margin-top: 10px; margin-bottom: 0px;">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Highlights</h2>
+        <div class="content has-text-justified">
+            <p>
+             Propose neural dual quaternion blend skinning (<b>NeuDBS</b>) as our deformation model to replace LBS, which can resolve the skin-collapsing artifacts.
+              <br><br>    
+              Introduce a <b>texture filtering</b> approach for texture rendering that effectively minimizes the impact of noisy colors outside target deformable objects.
+              <br><br>    
+              Formulate the 2D-3D matching as an <b>optimal transport</b> problem that helps to refine the bad segmentation obtained from a off-the-shelf method and predict the consistent 3D shape.
+              <br><br>
+            </p>
+        </div>
+      </div>
+    </div>
+</section> -->
+
+  <!-- comparison. -->
+        <section class="section">
+  <div class="container is-max-desktop">
+
+    <div class="columns is-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3 has-text-centered">Method Overview</h2>
+        
+        <div class="columns is-centered has-text-centered">
+          <div class="column">
+            <div class="publication-img">
+              <img id="architecture" src="./img/overview.svg" style="width:1000px; margin-top:10px;margin-bottom:-20px;"/>
+            </div>
+          </div>
+        </div>
+        <div class="content has-text-justified">
+          <p>
+            Given a sequence of depth maps and camera poses extracted from a video, we backproject the frames into a sequence of partial point clouds in world coordinates. 
+            We jointly optimize a set of superquadric primitives and part assignments, where each primitive is softly assigned to a part via a differentiable allocation, and each part carries its own joint parameters (revolute or prismatic) and per-timestep motion amounts. 
+            The optimization is driven by reconstruction and scene flow losses, with regularization encouraging a sparse part and primitive decomposition.
+          </p>
+        </div>
+  </div>
+    </div></section>
+  <!--/ comparison. -->
+
+
+
+
+                                        <!-- RESULTS -->
+    <section class="section" style="width: 85%; margin: 0 auto">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Results</h2> 
+        <h2
+          class="title is-4"
+          style="text-align: justify; padding-bottom: 10px"
+        >
+        Synthetic Data Results
+        </h2>
+        <div class="content has-text-justified">
+          <p> We evaluate the performance of Articulation in Prime(AiP) on Video2Articulation-S dataset and AiP-synth, a dataset proposed by us.</p>
+        <!-- <p>To evaluate both accuracy and generalization, we conduct two experiments: <em>in-category</em> and <em>out-of-category</em>. 
+          In the <em>in-category</em> experiment, all learning-based methods are trained on the full ShapeNet training set (13 classes) and evaluated on the corresponding test set.
+                              In the <em>out-of-category</em> experiment, models are trained on half of the categories (airplane, bench, chair, lamp, rifle, table) and evaluated on the remaining ones (car, sofa, loudspeaker, cabinet, display, telephone, watercraft).
+                              </p> -->
+                              <p>
+                                We compare with three baselines: <em>Articulate-Anything</em> [1],  <em>Video2Articulation</em> [3], <em>ReArt</em> [4].
+                              </p>
+    
+                                        
+
+
+      </div>
+    </div>
+  </div>
+</div>
+      <div class="container">
+        <div class="columns is-centered ">
+          <div class="column is-full-width">
+        <div
+          class="slideshow-container"
+          style="width: 70%; margin-top: 30px"
+        >
+     
+
+          <div class="mySlides0">
+            <div class="card">
+              <div style="display: flex; align-items: center">
+                <div style="flex: 1; text-align: center;">
+                  <!-- <p><strong><font size="5">Quantitative Comparison</font></strong></p><br> -->
+                  <figure style="display: inline-block;">
+                    <video id="replay-video"
+                        autoplay
+                        loop
+                        controls
+                            muted
+                            preload
+                            playsinline
+                            width="100%">
+                        <source src="./img/synthetic_comp.mp4"
+                                type="video/mp4">
+                  </video>
+                    <figcaption style="margin-top: 0.5rem;">
+                      <strong>Qualitative Results on AiP-synth.</strong> Red
+                    arrows denote predicted joint axes. Note how our method retrieves the part segmentations and the
+                    joint axes much more accurately and robustly than all the other methods. ’×’ indicates that the
+                    method fails on the category. 
+
+
+                    </figcaption>
+                  </figure>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="mySlides0">
+            <div class="card">
+              <div style="display: flex; align-items: center">
+                <div style="flex: 1">
+                  <!-- <p><strong><font size="5">  Qualitative Comparison</font></strong> <br><br> -->
+                    <!-- Our method greatly outperforms both learned and non-learned baselines. Compared to <i>learned</i> baselines, we achieve an L2 loss <b>6x</b> smaller while using nearly half the number of primitives. 
+                    This verifies our hypothesis that leveraging local point features benefits 3D decomposition in terms of both accuracy and compactness. Against the <i>non-learned</i> baseline, we predict a similar number of primitives but achieve an L2 loss <b>19x</b> smaller. 
+                    This verifies our hypothesis that learning shape priors allows to avoid local minima which are sometimes unavoidable using pure optimization.</p>
+                    <br> -->
+                    <figure style="display: inline-block;">
+                  <img
+                    src="./img/overview.svg"
+                    alt="shapenet_qualitative"
+                    width="750"
+                  />
+                  <figcaption style="margin-top: 0.5rem;">
+                    <strong>Qualitative Results on ShapeNet</strong>. We show results on test samples for in-category <em>(four first columns)</em> classes and out-of-category classes <em>(two last columns)</em>. The latter were not seen during training and illustrate how well models generalize to novel classes.
+
+                  </figcaption>
+                </figure>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+
+          <!-- Next and previous buttons -->
+          <a class="prev" onclick="plusSlides(0, -1)">&#10094;</a>
+          <a class="next" onclick="plusSlides(0, 1)">&#10095;</a>
+        </div>
+        <br />
+
+        <!-- The dots/circles -->
+        <div style="text-align: center">
+          <span class="dot0" onclick="currentSlide(0, 1)"></span>
+          <span class="dot0" onclick="currentSlide(0, 2)"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+
+
+
+
+
+
+
+  
+<!-- comparison. -->
+<!-- <section class="section">
+  <div class="container is-max-desktop">
+
+    <div class="columns is-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3 has-text-centered">Results</h2>
+		<div class="content has-text-justified">
+          <p>
+            We compare our method against ReArt[3], Articulate-Anything[1], Video2Articulation[4], and Artipoint[2].
+          </p>
+        </div>
+		<h2 class="title is-4">Synthetic Data Results</h2>
+      
+        <div class="content has-text-centered">
+          <video id="replay-video"
+                 autoplay
+       			 loop
+			     controls
+                 muted
+                 preload
+                 playsinline
+                 width="100%">
+            <source src="./img/real_objects.mp4"
+                    type="video/mp4">
+          </video>
+        </div>
+
+		<h2 class="title is-4">Real Data Results</h2>
+		<div class="content has-text-centered">
+          <video id="replay-video"
+                 autoplay
+			     loop
+			     controls
+                 muted
+                 preload
+                 playsinline
+                 width="100%">
+            <source src="./img/synthetic_comparison.mp4"
+                    type="video/mp4">
+          </video>
+        </div>
+		  
+        <div class="content has-text-justified">
+
+        </div>
+      </div>
+    </div></section> -->
+        <!--/ comparison. -->
+
+
+
+
+
+
+
+	
+  
+    <!-- comparison. -->
+      <!-- <section class="section">
+  <div class="container is-max-desktop">
+
+    <div class="columns is-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Downstream Application</h2>
+        <div class="content has-text-justified">
+          <p>
+          Given joint parameters and part labels of an object as an output of our method, we can obtain the full digital twin by optimizing 2D/3D Gaussians.
+          </p>
+        </div>
+        <div class="content has-text-centered">
+          <video id="replay-video" autoplay muted loop playsinline
+                 autoplay
+			     loop
+			     controls
+                 muted
+                 preload
+                 playsinline
+                 width="90%">
+            <source src="./img/gaussian_video.mp4"
+                    type="video/mp4">
+          </video>
+        </div>
+        <div class="content has-text-justified">
+
+        </div>
+      </div>
+    </div></section> -->
+        <!--/ comparison. -->
+  
+       
+
+
+    <!-- Concurrent Work. -->
+    <!-- <section class="section">
+  <div class="container is-max-desktop">
+
+    <div class="columns is-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Related Links</h2>
+          
+          <div class="content has-text-justified">
+            <p>
+        <b>Modeling general articulated objects:</b></p>
+            <p>
+            <a href="https://jitengmu.github.io/A-SDF/">A-SDF: Learning Disentangled Signed Distance Functions
+for Articulated Shape Representation</a>
+          </p>
+          <p>
+            <a href="https://weify627.github.io/nasam/">Self-supervised Neural Articulated Shape and Appearance Models</a>
+      </p><p>
+            <a href="https://3dlg-hcvc.github.io/paris/">PARIS: Part-level Reconstruction and Motion Analysis for Articulated Objects</a>
+          </p>
+        </div>
+        
+        <div class="content has-text-justified">
+          <p>
+        <b>Modeling articulated objects (humans, animals, etc) from videos:</b></p>
+          <p>
+            <a href="https://banmo-www.github.io/">BANMo: Building Animatable 3D Neural Models from Many Casual Videos</a>
+            </p>
+          <p>
+            <a href="https://chaoyuesong.github.io/MoDA/">MoDA: Modeling Deformable 3D Objects from Casual Videos</a>
+          </p><p>
+            <a href="https://gengshan-y.github.io/rac-www/">RAC: Reconstructing Animatable Categories from Videos</a>
+          </p>
+          </div>
+      </div>
+    </div>
+    
+
+  </div>
+</section> -->
+
+
+
+
+<!-- <section class="section" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <h2 class="title">BibTeX</h2>
+    <pre><code>@article{artykov2025sim2art,
+  title={sim2art: Accurate Articulated Object Modeling from a Single Video using Synthetic Training Data Only},
+  author={Artykov, Arslan and Ravaud, Tom and Sautier, Corentin and Lepetit, Vincent},
+  journal={arXiv preprint},
+  year={2025}
+}</code></pre>
+  </div>
+</section> -->
+
+
+<footer class="footer">
+  <div class="container">
+<!--     <div class="content has-text-centered">
+      <a class="icon-link"
+         href="./static/videos/nerfies_paper.pdf">
+        <i class="fas fa-file-pdf"></i>
+      </a>
+      <a class="icon-link" href="https://github.com/keunhong" class="external-link" disabled>
+        <i class="fab fa-github"></i>
+      </a>
+    </div> -->
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content">
+          <p>
+            This website is licensed under a <a rel="license"
+                                                href="http://creativecommons.org/licenses/by-sa/4.0/">Creative
+            Commons Attribution-ShareAlike 4.0 International License</a>.
+          </p>
+          <p>
+            Website source code based on the <a href="https://nerfies.github.io/"> Nerfies</a> project page. If you want to reuse their <a
+              href="https://github.com/nerfies/nerfies.github.io">source code</a>, please credit them appropriately.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+
+
+
+
+
+<!-- Move this right before </body> -->
+<!-- <script>
+  let slideIndex = [1];
+  let slideId = ["mySlides0"];
+  let dotId = ["dot0"];
+
+  // Initialize the slideshow
+  showSlides(1, 0);
+
+  function plusSlides(no, n) {
+    showSlides(slideIndex[no] += n, no);
+  }
+
+  function currentSlide(no, n) {
+    showSlides(slideIndex[no] = n, no);
+  }
+
+  function showSlides(n, no) {
+    let i;
+    let x = document.getElementsByClassName(slideId[no]);
+    let dots = document.getElementsByClassName(dotId[no]);
+    if (n > x.length) {slideIndex[no] = 1}    
+    if (n < 1) {slideIndex[no] = x.length}
+    for (i = 0; i < x.length; i++) {
+       x[i].style.display = "none";  
+    }
+    for (i = 0; i < dots.length; i++) {
+       dots[i].className = dots[i].className.replace(" active", "");
+    }
+    if (x.length > 0) {
+      x[slideIndex[no]-1].style.display = "block";  
+      if (dots.length > 0) {
+        dots[slideIndex[no]-1].className += " active";
+      }
+    }
+  }
+</script> -->
+
+<!-- Javascript Functions -->
+<script type="text/javascript">
+  let slideIndex = [1, 1, 1, 1, 1];
+  let slideId = 0;
+  showSlides(slideId, slideIndex[slideId]);
+  showSlides(1, slideIndex[1]);
+  showSlides(2, slideIndex[2]);
+  showSlides(3, slideIndex[3]);
+  showSlides(4, slideIndex[4]);
+
+  // Next/previous controls
+  function plusSlides(id, n) {
+    showSlides(id, (slideIndex[id] += n));
+  }
+
+  // Thumbnail image controls
+  function currentSlide(id, n) {
+    showSlides(id, (slideIndex[id] = n));
+  }
+
+  function showSlides(id, n) {
+    let i;
+    let slides = document.getElementsByClassName("mySlides" + id);
+    let dots = document.getElementsByClassName("dot" + id);
+    if (n > slides.length) {
+      slideIndex[id] = 1;
+    }
+    if (n < 1) {
+      slideIndex[id] = slides.length;
+    }
+    for (i = 0; i < slides.length; i++) {
+      slides[i].style.display = "none";
+    }
+    for (i = 0; i < dots.length; i++) {
+      dots[i].className = dots[i].className.replace(" active", "");
+    }
+    slides[slideIndex[id] - 1].style.display = "block";
+    dots[slideIndex[id] - 1].className += " active";
+  }
+
+  // Automatic slideshow
+  setInterval(() => {
+    plusSlides(0, 1);
+  }, 150000); // Change image every 5 seconds
+</script>
+
+
+
+</body>
+</html>
