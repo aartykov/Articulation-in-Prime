@@ -37,6 +37,63 @@
   <script src="./static/js/bulma-carousel.min.js"></script>
   <script src="./static/js/bulma-slider.min.js"></script>
   <script src="./static/js/index.js"></script>
+
+
+  <style>
+  .mySlides0 {
+    display: none;
+    width: 100%;
+  }
+
+  .slideshow-container {
+    position: relative;
+    margin: auto;
+  }
+
+  /* Position the buttons outside the card */
+  .prev, .next {
+    cursor: pointer;
+    position: absolute;
+    top: 50%;
+    width: auto;
+    padding: 16px;
+    margin-top: -22px;
+    color: #333;
+    font-weight: bold;
+    font-size: 18px;
+    transition: 0.6s ease;
+    border-radius: 0 3px 3px 0;
+    user-select: none;
+    z-index: 100;
+  }
+
+  .next {
+    right: -50px;
+    border-radius: 3px 0 0 3px;
+  }
+
+  .prev {
+    left: -50px;
+  }
+
+  .dot0 {
+    cursor: pointer;
+    height: 13px;
+    width: 13px;
+    margin: 0 2px;
+    background-color: #bbb;
+    border-radius: 50%;
+    display: inline-block;
+    transition: background-color 0.6s ease;
+  }
+
+  .active, .dot0:hover {
+    background-color: #717171;
+  }
+</style>
+
+
+
 </head>
 <body>
 
@@ -650,36 +707,43 @@ for Articulated Shape Representation</a>
 
 
 
-let slideIndex = [1];
-let slideId = ["mySlides0"];
-let dotId = ["dot0"];
+<!-- Move this right before </body> -->
+<script>
+  let slideIndex = [1];
+  let slideId = ["mySlides0"];
+  let dotId = ["dot0"];
 
-// Initialize the slideshow
-showSlides(1, 0);
+  // Initialize the slideshow
+  showSlides(1, 0);
 
-function plusSlides(n, no) {
-  showSlides(slideIndex[no] += n, no);
-}
-
-function currentSlide(no, n) {
-  showSlides(slideIndex[no] = n, no);
-}
-
-function showSlides(n, no) {
-  let i;
-  let x = document.getElementsByClassName(slideId[no]);
-  let dots = document.getElementsByClassName(dotId[no]);
-  if (n > x.length) {slideIndex[no] = 1}    
-  if (n < 1) {slideIndex[no] = x.length}
-  for (i = 0; i < x.length; i++) {
-     x[i].style.display = "none";  
+  function plusSlides(no, n) {
+    showSlides(slideIndex[no] += n, no);
   }
-  for (i = 0; i < dots.length; i++) {
-     dots[i].className = dots[i].className.replace(" active", "");
+
+  function currentSlide(no, n) {
+    showSlides(slideIndex[no] = n, no);
   }
-  x[slideIndex[no]-1].style.display = "block";  
-  dots[slideIndex[no]-1].className += " active";
-}
+
+  function showSlides(n, no) {
+    let i;
+    let x = document.getElementsByClassName(slideId[no]);
+    let dots = document.getElementsByClassName(dotId[no]);
+    if (n > x.length) {slideIndex[no] = 1}    
+    if (n < 1) {slideIndex[no] = x.length}
+    for (i = 0; i < x.length; i++) {
+       x[i].style.display = "none";  
+    }
+    for (i = 0; i < dots.length; i++) {
+       dots[i].className = dots[i].className.replace(" active", "");
+    }
+    if (x.length > 0) {
+      x[slideIndex[no]-1].style.display = "block";  
+      if (dots.length > 0) {
+        dots[slideIndex[no]-1].className += " active";
+      }
+    }
+  }
+</script>
 
 
 
