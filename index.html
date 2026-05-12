@@ -708,7 +708,7 @@ for Articulated Shape Representation</a>
 
 
 <!-- Move this right before </body> -->
-<script>
+<!-- <script>
   let slideIndex = [1];
   let slideId = ["mySlides0"];
   let dotId = ["dot0"];
@@ -743,6 +743,52 @@ for Articulated Shape Representation</a>
       }
     }
   }
+</script> -->
+
+<!-- Javascript Functions -->
+<script type="text/javascript">
+  let slideIndex = [1, 1, 1, 1, 1];
+  let slideId = 0;
+  showSlides(slideId, slideIndex[slideId]);
+  showSlides(1, slideIndex[1]);
+  showSlides(2, slideIndex[2]);
+  showSlides(3, slideIndex[3]);
+  showSlides(4, slideIndex[4]);
+
+  // Next/previous controls
+  function plusSlides(id, n) {
+    showSlides(id, (slideIndex[id] += n));
+  }
+
+  // Thumbnail image controls
+  function currentSlide(id, n) {
+    showSlides(id, (slideIndex[id] = n));
+  }
+
+  function showSlides(id, n) {
+    let i;
+    let slides = document.getElementsByClassName("mySlides" + id);
+    let dots = document.getElementsByClassName("dot" + id);
+    if (n > slides.length) {
+      slideIndex[id] = 1;
+    }
+    if (n < 1) {
+      slideIndex[id] = slides.length;
+    }
+    for (i = 0; i < slides.length; i++) {
+      slides[i].style.display = "none";
+    }
+    for (i = 0; i < dots.length; i++) {
+      dots[i].className = dots[i].className.replace(" active", "");
+    }
+    slides[slideIndex[id] - 1].style.display = "block";
+    dots[slideIndex[id] - 1].className += " active";
+  }
+
+  // Automatic slideshow
+  setInterval(() => {
+    plusSlides(0, 1);
+  }, 150000); // Change image every 5 seconds
 </script>
 
 
