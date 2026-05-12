@@ -40,6 +40,12 @@
 
 
   <style>
+    .mySlides0, .mySlides1 {
+    display: none;
+  }
+  
+
+
   .mySlides0 {
     display: none;
     width: 100%;
@@ -497,7 +503,7 @@
           </p>
         </div>
         <div class="slideshow-container" style="width: 80%; margin: 30px auto">
-          <div class="mySlides0">
+          <div class="mySlides1">
             <div class="card">
               <div style="padding: 20px;">
                 <figure>
@@ -510,7 +516,7 @@
             </div>
           </div>
 
-          <div class="mySlides0">
+          <div class="mySlides1">
             <div class="card">
               <div style="padding: 20px;">
                 <figure>
@@ -523,13 +529,13 @@
             </div>
           </div>
 
-          <a class="prev" onclick="plusSlides(0, -1)">&#10094;</a>
-          <a class="next" onclick="plusSlides(0, 1)">&#10095;</a>
+          <a class="prev" onclick="plusSlides(1, -1)">&#10094;</a>
+          <a class="next" onclick="plusSlides(1, 1)">&#10095;</a>
         </div>
 
         <div style="text-align: center; margin-bottom: 50px;">
-          <span class="dot0" onclick="currentSlide(0, 1)"></span>
-          <span class="dot0" onclick="currentSlide(0, 2)"></span>
+          <span class="dot0" onclick="currentSlide(1, 1)"></span>
+          <span class="dot0" onclick="currentSlide(1, 2)"></span>
         </div>
 
 
@@ -804,48 +810,40 @@ for Articulated Shape Representation</a>
 
 <!-- Javascript Functions -->
 <script type="text/javascript">
-  let slideIndex = [1, 1, 1, 1, 1];
-  let slideId = 0;
-  showSlides(slideId, slideIndex[slideId]);
-  showSlides(1, slideIndex[1]);
-  showSlides(2, slideIndex[2]);
-  showSlides(3, slideIndex[3]);
-  showSlides(4, slideIndex[4]);
+  // slideIndex[0] is for the first slideshow, slideIndex[1] is for the second
+let slideIndex = [1, 1]; 
+let slideId = ["mySlides0", "mySlides1"];
+let dotId = ["dot0", "dot1"];
 
-  // Next/previous controls
-  function plusSlides(id, n) {
-    showSlides(id, (slideIndex[id] += n));
+// Initialize both
+showSlides(1, 0);
+showSlides(1, 1);
+
+function plusSlides(no, n) {
+  showSlides(slideIndex[no] += n, no);
+}
+
+function currentSlide(no, n) {
+  showSlides(slideIndex[no] = n, no);
+}
+
+function showSlides(n, no) {
+  let i;
+  let x = document.getElementsByClassName(slideId[no]);
+  let dots = document.getElementsByClassName(dotId[no]);
+  if (n > x.length) {slideIndex[no] = 1}    
+  if (n < 1) {slideIndex[no] = x.length}
+  for (i = 0; i < x.length; i++) {
+     x[i].style.display = "none";  
   }
-
-  // Thumbnail image controls
-  function currentSlide(id, n) {
-    showSlides(id, (slideIndex[id] = n));
+  for (i = 0; i < dots.length; i++) {
+     dots[i].className = dots[i].className.replace(" active", "");
   }
-
-  function showSlides(id, n) {
-    let i;
-    let slides = document.getElementsByClassName("mySlides" + id);
-    let dots = document.getElementsByClassName("dot" + id);
-    if (n > slides.length) {
-      slideIndex[id] = 1;
-    }
-    if (n < 1) {
-      slideIndex[id] = slides.length;
-    }
-    for (i = 0; i < slides.length; i++) {
-      slides[i].style.display = "none";
-    }
-    for (i = 0; i < dots.length; i++) {
-      dots[i].className = dots[i].className.replace(" active", "");
-    }
-    slides[slideIndex[id] - 1].style.display = "block";
-    dots[slideIndex[id] - 1].className += " active";
+  x[slideIndex[no]-1].style.display = "block";  
+  if(dots.length > 0) {
+    dots[slideIndex[no]-1].className += " active";
   }
-
-  // Automatic slideshow
-  setInterval(() => {
-    plusSlides(0, 1);
-  }, 150000); // Change image every 5 seconds
+}
 </script>
 
 
