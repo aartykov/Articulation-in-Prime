@@ -353,6 +353,117 @@
   <!--/ comparison. -->
 
 
+
+
+                                        <!-- RESULTS -->
+    <section class="section" style="width: 85%; margin: 0 auto">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Results</h2> 
+        <h2
+          class="title is-4"
+          style="text-align: justify; padding-bottom: 10px"
+        >
+        Synthetic Data Results
+        </h2>
+        <div class="content has-text-justified">
+          <p> We evaluate the performance of Articulation in Prime(AiP) on Video2Articulation-S dataset and AiP-synth, a dataset proposed by us.</p>
+        <!-- <p>To evaluate both accuracy and generalization, we conduct two experiments: <em>in-category</em> and <em>out-of-category</em>. 
+          In the <em>in-category</em> experiment, all learning-based methods are trained on the full ShapeNet training set (13 classes) and evaluated on the corresponding test set.
+                              In the <em>out-of-category</em> experiment, models are trained on half of the categories (airplane, bench, chair, lamp, rifle, table) and evaluated on the remaining ones (car, sofa, loudspeaker, cabinet, display, telephone, watercraft).
+                              </p> -->
+                              <p>
+                                We compare with three baselines: <em>Articulate-Anything</em> [1],  <em>Video2Articulation</em> [3], <em>ReArt</em> [4].
+                              </p>
+    
+                                        
+
+
+      </div>
+    </div>
+  </div>
+</div>
+      <div class="container">
+        <div class="columns is-centered ">
+          <div class="column is-full-width">
+        <div
+          class="slideshow-container"
+          style="width: 70%; margin-top: 30px"
+        >
+     
+
+          <div class="mySlides0">
+            <div class="card">
+              <div style="display: flex; align-items: center">
+                <div style="flex: 1; text-align: center;">
+                  <!-- <p><strong><font size="5">Quantitative Comparison</font></strong></p><br> -->
+                  <figure style="display: inline-block;">
+                    <img
+                      src="./static/figures/compressed/shapenet/quanti.jpeg"
+                      alt="shapenet_quantitative"
+                      width="900"
+                    />
+                    <figcaption style="margin-top: 0.5rem;">
+                      <strong>Quantitative Results on ShapeNet</strong>. We evaluate the accuracy of the reconstruction in terms of L2 Chamfer distance (scaled by 100) and the compactness of the representation in terms of number of primitives.
+
+
+                    </figcaption>
+                  </figure>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="mySlides0">
+            <div class="card">
+              <div style="display: flex; align-items: center">
+                <div style="flex: 1">
+                  <!-- <p><strong><font size="5">  Qualitative Comparison</font></strong> <br><br> -->
+                    <!-- Our method greatly outperforms both learned and non-learned baselines. Compared to <i>learned</i> baselines, we achieve an L2 loss <b>6x</b> smaller while using nearly half the number of primitives. 
+                    This verifies our hypothesis that leveraging local point features benefits 3D decomposition in terms of both accuracy and compactness. Against the <i>non-learned</i> baseline, we predict a similar number of primitives but achieve an L2 loss <b>19x</b> smaller. 
+                    This verifies our hypothesis that learning shape priors allows to avoid local minima which are sometimes unavoidable using pure optimization.</p>
+                    <br> -->
+                    <figure style="display: inline-block;">
+                  <img
+                    src="./static/figures/compressed/shapenet/quali.jpeg"
+                    alt="shapenet_qualitative"
+                    width="750"
+                  />
+                  <figcaption style="margin-top: 0.5rem;">
+                    <strong>Qualitative Results on ShapeNet</strong>. We show results on test samples for in-category <em>(four first columns)</em> classes and out-of-category classes <em>(two last columns)</em>. The latter were not seen during training and illustrate how well models generalize to novel classes.
+
+                  </figcaption>
+                </figure>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+
+          <!-- Next and previous buttons -->
+          <a class="prev" onclick="plusSlides(0, -1)">&#10094;</a>
+          <a class="next" onclick="plusSlides(0, 1)">&#10095;</a>
+        </div>
+        <br />
+
+        <!-- The dots/circles -->
+        <div style="text-align: center">
+          <span class="dot0" onclick="currentSlide(0, 1)"></span>
+          <span class="dot0" onclick="currentSlide(0, 2)"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+
+
+
+
+
+
+
   
 <!-- comparison. -->
 <!-- <section class="section">
@@ -360,13 +471,13 @@
 
     <div class="columns is-centered">
       <div class="column is-full-width">
-        <h2 class="title is-3">Comparison Results</h2>
+        <h2 class="title is-3 has-text-centered">Results</h2>
 		<div class="content has-text-justified">
           <p>
-            We compare our method against ReArt, Articulate-Anything, Video2Articulation, FeatClust, and Artipoint.
+            We compare our method against ReArt[3], Articulate-Anything[1], Video2Articulation[4], and Artipoint[2].
           </p>
         </div>
-		<h2 class="title is-4">Real Data</h2>
+		<h2 class="title is-4">Synthetic Data Results</h2>
       
         <div class="content has-text-centered">
           <video id="replay-video"
@@ -382,7 +493,7 @@
           </video>
         </div>
 
-		<h2 class="title is-4">Synthetic Data</h2>
+		<h2 class="title is-4">Real Data Results</h2>
 		<div class="content has-text-centered">
           <video id="replay-video"
                  autoplay
