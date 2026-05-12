@@ -456,11 +456,17 @@
                 <div style="flex: 1; text-align: center;">
                   <!-- <p><strong><font size="5">Quantitative Comparison</font></strong></p><br> -->
                   <figure style="display: inline-block;">
-                    <img
-                      src="./img/overview.svg"
-                      alt="shapenet_quantitative"
-                      width="900"
-                    />
+                    <video id="replay-video"
+                        autoplay
+                        loop
+                        controls
+                            muted
+                            preload
+                            playsinline
+                            width="100%">
+                        <source src="./img/synthetic_comp.mp4"
+                                type="video/mp4">
+                  </video>
                     <figcaption style="margin-top: 0.5rem;">
                       <strong>Quantitative Results on ShapeNet</strong>. We evaluate the accuracy of the reconstruction in terms of L2 Chamfer distance (scaled by 100) and the compactness of the representation in terms of number of primitives.
 
