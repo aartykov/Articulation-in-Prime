@@ -425,13 +425,13 @@
         Synthetic Data Results
         </h2>
         <div class="content has-text-justified">
-          <p> We evaluate the performance of Articulation in Prime(AiP) on Video2Articulation-S dataset and AiP-synth, a dataset proposed by us.</p>
+          <p> We evaluate the performance of Articulation in Prime(AiP) on Arti4D dataset and AiP-real, a real-world dataset proposed by us.</p>
         <!-- <p>To evaluate both accuracy and generalization, we conduct two experiments: <em>in-category</em> and <em>out-of-category</em>. 
           In the <em>in-category</em> experiment, all learning-based methods are trained on the full ShapeNet training set (13 classes) and evaluated on the corresponding test set.
                               In the <em>out-of-category</em> experiment, models are trained on half of the categories (airplane, bench, chair, lamp, rifle, table) and evaluated on the remaining ones (car, sofa, loudspeaker, cabinet, display, telephone, watercraft).
                               </p> -->
                               <p>
-                                We compare with three baselines: <em>Articulate-Anything</em> [1],  <em>Video2Articulation</em> [3], <em>ReArt</em> [4].
+                                We compare with four baselines: <em>Articulate-Anything</em> [1], <em>Artipoint</em> [2],  <em>Video2Articulation</em> [3], <em>ReArt</em> [4].
                               </p>
     
                                         
@@ -464,12 +464,12 @@
                             preload
                             playsinline
                             width="100%">
-                        <source src="./img/synthetic_comp.mp4"
+                        <source src="./img/real_qual_results.mp4"
                                 type="video/mp4">
                   </video>
                     <figcaption style="margin-top: 0.5rem;">
-                      <strong>Qualitative Results on AiP-synth.</strong> Red
-                    arrows denote predicted joint axes. `×’ indicates that the
+                      <strong>Qualitative Results on AiP-real.</strong> Red
+                    arrows denote predicted joint axes. 'x' indicates that the
                     method fails on the category. 
 
 
@@ -490,12 +490,15 @@
                     <br> -->
                     <figure style="display: inline-block;">
                   <img
-                    src="./img/overview.svg"
-                    alt="shapenet_qualitative"
+                    src="./img/arti4d_res.png"
+                    alt="artI4D_qualitative"
                     width="750"
                   />
                   <figcaption style="margin-top: 0.5rem;">
-                    <strong>Qualitative Results on ShapeNet</strong>. We show results on test samples for in-category <em>(four first columns)</em> classes and out-of-category classes <em>(two last columns)</em>. The latter were not seen during training and illustrate how well models generalize to novel classes.
+                    <strong>Qualitative Results on Arti4D</strong>. Red, green, and blue arrows denote Ours,
+                      Artipoint, and Ground-Truth joint axes, respectively. For prismatic (translational) joints, only the axis
+                      direction is evaluated, while the axis location is not considered. Because Artipoint produces a large
+                      error in axis location for scene RH078, the green joint falls outside the camera frustum.
 
                   </figcaption>
                 </figure>
