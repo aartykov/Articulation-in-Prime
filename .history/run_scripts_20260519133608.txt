@@ -1,0 +1,8 @@
+# Use "densetrack3d" conda env
+# Train
+python train.py --data_id 10211 --exp_name laptop_deb --num_frames 9 --run_id 1
+
+# Or run "run_train.sh" file to start several trainings in parallel
+
+# Visualization
+python visualize.py --exp_name test_exp  --num_frames 9 --run_id 1
