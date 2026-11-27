@@ -276,19 +276,19 @@ def generate_ncolors(num):
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument('--run_id', default='3', help='exp run id')
-    parser.add_argument('--exp_name', default='nips_experiments/ablations/ab_temp_consist/bottle', help='name of the experiment')
+    parser.add_argument('--run_id', default='0', help='exp run id')
+    parser.add_argument('--exp_name', default='nips_experiments/oven', help='name of the experiment')
     parser.add_argument('--num_frames', default=120, type=int, help='number of frames to use')
     args = parser.parse_args()
 
 
-    NUM_INSTANCE = 6 #8 #6 #7
+    NUM_INSTANCE = 8 #8 #6 #7
     COLORS = generate_ncolors(NUM_INSTANCE)
 
 
 
     # params
-    log_dir = Path("logs_twist")
+    log_dir = Path("logs")
     experiment_name = f"{args.exp_name}/{args.run_id}" #"2026-02-13_16-26-29"
     if experiment_name is None:
         # use the latest experiment
@@ -400,7 +400,7 @@ if __name__ == "__main__":
         #pivot_twist = torch.from_numpy(primitive_params['pivot_twist']) # (1, N, 3)
         #omega = torch.from_numpy(primitive_params['omega'])[None, ...] # (1, N, 3)
         translation_base = torch.from_numpy(primitive_params['translation_base']) # (1, N, 3)
-        logits = torch.from_numpy(primitive_params['logits_joint']) # (1, N)
+        #logits = torch.from_numpy(primitive_params['logits_joint']) # (1, N)
         alpha = torch.from_numpy(primitive_params['alpha']) # (1, N)
         tau = torch.from_numpy(primitive_params['tau']) # (1,)
         theta = torch.from_numpy(primitive_params['theta']) # (S, N, 1)
@@ -408,11 +408,11 @@ if __name__ == "__main__":
         primitive_screw = torch.from_numpy(primitive_params['screw']) # (N, 6)
         primitive_params = {
             k: torch.from_numpy(v)[None, timestep_slider.value]
-            for k, v in primitive_params.items() if k not in ["pivot_twist", "translation_base", "omega", "primitive_conf", 'alpha', 'screw', 'logits_joint', 'tau', 'theta', 'alloc_sq_part']
+            for k, v in primitive_params.items() if k not in ["pivot_twist", "translation_base", "omega", "primitive_conf", 'alpha', 'screw', 'tau', 'theta', 'alloc_sq_part']
         }
         #primitive_params['pivot_twist'] = pivot_twist
         primitive_params['translation_base'] = translation_base
-        primitive_params['logits'] = logits
+        #primitive_params['logits'] = logits
         primitive_params['alpha'] = alpha
         primitive_params['tau'] = tau
         primitive_params['theta'] = theta
@@ -478,8 +478,7 @@ if __name__ == "__main__":
                     experiment_dir / "joint_params" / f"epoch_{epoch_slider.value}.npz"
                 )
         screw_pred = joint_params['screw'] # (2P, 6)
-        alpha_joints = joint_params['alpha_joint'] # (P, 3)
-        print('Alpha joints: ', alpha_joints.shape)
+       
 
         n_revol = W_combined.shape[1] // 2
         print('Revolute joints: ', n_revol)
@@ -497,10 +496,9 @@ if __name__ == "__main__":
         
 
         # Visualize the twist axis for each active part
-        active_parts = [0, 1, 2, 3, 4, 5, ] #np.unique(primitive_col)
+        active_parts = [0, 1, 2, 3, 4, 5, 6, 7] #np.unique(primitive_col)
         for part in active_parts:
-            #w_revol = alpha_joints[part, 1]  # Get the probability of being a revolute joint
-            if part <= 2: #if w_revol >= 0.5: # Revolute joint
+            if part <= 3: #if w_revol >= 0.5: # Revolute joint
                 axis = axis_revol[part].cpu().numpy()  # (3,)
                 pivot = pivot_revol[part].cpu().numpy()  # (3,)
                 # if part == 2:
@@ -514,7 +512,7 @@ if __name__ == "__main__":
                                             faces=np.asarray(arrow_mesh.faces).astype(np.int32),
                                             color=(255, 0, 0),
                                         )
-            elif part > 2: #alpha_joints[part, 2] >= 0.5:  # Prismatic joint
+            elif part > 3:  # Prismatic joint
                 j_prism = part - W_combined.shape[1] // 2
                 axis = axis_pris[j_prism].cpu().numpy()  # (3,)
                 pivot = (0, 0, 0)  # (3,)
@@ -601,47 +599,7 @@ if __name__ == "__main__":
 
     server.scene.world_axes.visible = True
 
-    # point_cam = np.load("./coord_cam_0.npy") # (N, 3)
-    import matplotlib.pyplot as plt
-    dists = np.load("./debug_dists.npy")#[:, 1]
-    points = np.load("./debug_pts.npy")
-    norms = (dists - dists.min()) / (dists.max() - dists.min() + 1e-6)
-
-    cmap = plt.get_cmap('viridis')
-    colors = cmap(norms)[:, :3]
-    #print(colors.shape)
-    #colors = np.zeros_like(points)
-    #colors[dists == 0] = np.array([255, 0.0, 0.0])
-    #colors[dists == 1] = np.array([0.0, 255, 0.0])
-
-    # point_cam = server.scene.add_point_cloud(
-    #         "/point_cam",
-    #         points=points,
-    #         colors=colors,
-    #         wxyz=(1.0, 0.0, 0.0, 0.0),
-    #         position=(0.0, 0.0, 0.0),
-    #         point_shape="circle",
-    #         point_size=0.01,
-    #         visible=True,
-    #     )
-
-    # server.scene.add_frame(
-    #             f"/p2",
-    #             axes_length=0.1,
-    #             axes_radius=0.1,
-    #             position=np.array([0.6207,  0.0022, -0.7207]),
-    #             origin_color = (0.0, 1.0, 0.0)
-    #         )
-
-    # server.scene.add_frame(
-    #             f"/p1",
-    #             axes_length=0.1,
-    #             axes_radius=0.1,
-    #             position=np.array([0.3907, -2.8225, -2.9091]),
-    #             origin_color = (1.0, 0.0, 0.0)
-    #         )
-
-
+    
 
         
 
