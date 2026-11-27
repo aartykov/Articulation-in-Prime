@@ -1,0 +1,28 @@
+run_id: "1"
+data_id: "oven_101917"
+exp_name: "oven"
+start_frame: 0
+end_frame: 50
+img_H: 512
+img_W: 512
+num_epochs: 10_000
+
+num_primitives: 8
+num_parts: 8
+
+lr: 5e-3 
+log_interval: 100
+
+# Loss configs
+w_sparse_part: 0.1
+w_exist_part: 0.05 
+w_sparse_pr: 0.01
+eps_exist_pr: 0.015
+w_exist_pr: 0.05 
+w_flow: 1.0
+w_point_to_sq: 2.0 
+w_sq_to_point: 2.0 
+
+w_smooth: 0.1
+w_entropy: 0.1 
+

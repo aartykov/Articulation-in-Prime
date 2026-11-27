@@ -12,6 +12,7 @@ from pytorch3d.transforms import rotation_6d_to_matrix
 from torch.utils.tensorboard import SummaryWriter
 from utils import skew_symmetric, initialize_primitive_shapes, safe_pow, initialize_primitive_scales
 import os
+import sys
 import nvdiffrast.torch as dr
 from pytorch3d.utils import ico_sphere
 from PIL import Image
@@ -33,6 +34,8 @@ class TrainConfig:
     img_H: int = 512
     img_W: int = 512
     num_epochs: int = 10_000 #20_000 #10_000
+    num_primitives: int = 8
+    num_parts: int = 8
 
     lr: float = 5e-3 #1e-4 #5e-3 #5e-3
     log_interval: int = 100
@@ -64,12 +67,12 @@ class Pipeline(nn.Module):
         
 
         # learnable primitive parameters
-        num_instances = 8 
-        self._num_instances = num_instances
+        #num_instances = 8 
+        self._num_instances = cfg.num_primitives
         seq_length = seq_len
 
-        num_parts = 8
-        self._num_parts = num_parts
+        #num_parts = 8
+        self._num_parts = cfg.num_parts
 
        
         # Existence probability for parts
@@ -77,10 +80,10 @@ class Pipeline(nn.Module):
 
 
         # Init SQ as cylinders
-        self._scale = initialize_primitive_scales(point_cloud.reshape(-1, 3), num_instances) # dummy point cloud for scale initialization, will be overridden by actual point cloud stats in the first optimization step
-        self._shape = initialize_primitive_shapes(num_instances) # (M, 2)
+        self._scale = initialize_primitive_scales(point_cloud.reshape(-1, 3), self._num_instances) # dummy point cloud for scale initialization, will be overridden by actual point cloud stats in the first optimization step
+        self._shape = initialize_primitive_shapes(self._num_instances) # (M, 2)
         
-        self._init_translation = nn.Parameter(torch.randn(num_instances, 3) * 0.1)  # (M, 3)
+        self._init_translation = nn.Parameter(torch.randn(self._num_instances, 3) * 0.1)  # (M, 3)
         
         
         # Twist parameters
@@ -94,18 +97,18 @@ class Pipeline(nn.Module):
         #self._logits_joint = torch.nn.Parameter(0 * torch.ones(num_instances, 3)) # static, revolute, prismatic
         
         # Existence probability
-        self._alpha = nn.Parameter(torch.ones(num_instances) * 0.9)  # (M,) existence probability for each primitive
+        self._alpha = nn.Parameter(torch.ones(self._num_instances) * 0.9)  # (M,) existence probability for each primitive
 
         
         # learnable orientation (6D representation)
-        self._init_rotation = nn.Parameter(torch.randn(num_instances, 6))  # (M, 6)
+        self._init_rotation = nn.Parameter(torch.randn(self._num_instances, 6))  # (M, 6)
         
         # allocation matrix
         dim = 16
         dim_hidden = 32
-        self._instance_feat = nn.Parameter(torch.randn(num_instances, dim) * 0.1)  # (M, D)
+        self._instance_feat = nn.Parameter(torch.randn(self._num_instances, dim) * 0.1)  # (M, D)
 
-        self._alloc_pr_part = nn.Parameter(torch.randn(num_instances, self._num_parts) * 0.1)  # (M, P)
+        self._alloc_pr_part = nn.Parameter(torch.randn(self._num_instances, self._num_parts) * 0.1)  # (M, P)
         self._mlp_point_feat = nn.Sequential(
             nn.Linear(3, dim_hidden),
             nn.ReLU(),
@@ -852,8 +855,73 @@ class Pipeline(nn.Module):
 
 
 
+def _coerce_config_value(value, annotation):
+    """Cast a YAML value to the dataclass field type.
+
+    PyYAML leaves bare scientific notation such as ``5e-3`` as a string.
+    """
+    if value is None:
+        return None
+    if annotation in (str, "str"):
+        return str(value)
+    if annotation in (bool, "bool"):
+        if isinstance(value, str):
+            return value.strip().lower() in ("1", "true", "yes")
+        return bool(value)
+    if annotation in (int, "int"):
+        return int(value)
+    if annotation in (float, "float"):
+        return float(value)
+    return value
+
+
+def load_train_config(argv: Optional[list] = None) -> TrainConfig:
+    """Load TrainConfig from an optional YAML file, then apply CLI overrides.
+
+    YAML uses the dataclass field names. Flags still use tyro's hyphenated form
+    and win over the file:
+
+        python train.py --config configs/oven.yaml --lr 1e-4
+    """
+    argv = list(sys.argv[1:] if argv is None else argv)
+    base = TrainConfig()
+
+    config_path = None
+    remaining = []
+    i = 0
+    while i < len(argv):
+        arg = argv[i]
+        if arg == "--config":
+            if i + 1 >= len(argv):
+                raise SystemExit("--config requires a path")
+            config_path = Path(argv[i + 1])
+            i += 2
+            continue
+        if arg.startswith("--config="):
+            config_path = Path(arg.split("=", 1)[1])
+            i += 1
+            continue
+        remaining.append(arg)
+        i += 1
+
+    if config_path is not None:
+        loaded = yaml.safe_load(config_path.read_text()) or {}
+        if not isinstance(loaded, dict):
+            raise SystemExit(f"{config_path} must be a YAML mapping")
+        fields = TrainConfig.__dataclass_fields__
+        unknown = sorted(set(loaded) - set(fields))
+        if unknown:
+            raise SystemExit(f"Unknown fields in {config_path}: {unknown}")
+        values = asdict(base)
+        for key, value in loaded.items():
+            values[key] = _coerce_config_value(value, fields[key].type)
+        base = TrainConfig(**values)
+
+    return tyro.cli(TrainConfig, default=base, args=remaining)
+
+
 if __name__ == "__main__":
-    cfg = tyro.cli(TrainConfig)
+    cfg = load_train_config()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     
