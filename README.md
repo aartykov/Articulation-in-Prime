@@ -28,10 +28,43 @@ Please, create custom config file for each experiment similar to configs/oven.ya
 python train.py --config configs/oven.yaml
 ```
 
-## 4. Evaluate
+To visualize the fitted superquadrics and part segmentaiton run
 
 ```bash
-python evaluate/eval.py 
+python visualize.py 
 ```
+
+## 4. Evaluate
+If the optimization predicts more than 2 parts, please, set --motion_th properly to filter the excessive parts or rerun the optimization with different hyperparameters.
+
+```bash
+python evaluate/eval.py \ 
+    --run_id 0 \
+    --epoch 9900 \
+    --exp_name oven \
+    --output_path logs \
+    --data_path data/rendered_data/nips_data/oven_101917 \
+    --save_pred_joints \
+    --motion_th 0.2 
+```
+
+# Citation
+
+If you use Articulation in Prime in your research, please cite:
+
+```bibtex
+@inproceedings{artykov2026AiP,
+  title={Articulation in Prime: Primitive-Based Articulated Object Understanding from a Single Casual Video},
+  author={Artykov, Arslan and Ravaud, Tom and Violante, Nicolás and Lepetit, Vincent},
+  booktitle={Advances in Neural Information Processing Systems (NeurIPS)},
+  year={2026}
+}
+```
+
+# Licence
+
+The paper is released under the [Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
+
+This code repository does not include a license file yet.
 
 

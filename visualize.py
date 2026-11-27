@@ -276,7 +276,7 @@ def generate_ncolors(num):
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument('--run_id', default='0', help='exp run id')
+    parser.add_argument('--run_id', default='1', help='exp run id')
     parser.add_argument('--exp_name', default='nips_experiments/oven', help='name of the experiment')
     parser.add_argument('--num_frames', default=120, type=int, help='number of frames to use')
     args = parser.parse_args()

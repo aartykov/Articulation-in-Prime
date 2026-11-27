@@ -8,13 +8,14 @@ from utils import  calculate_point2Line_distance, calculate_axis_error, confusio
 
 @dataclass
 class EvalConfig:
-    run_id: str = "0"
+    run_id: str = "1"
     epoch: int = 9900
     exp_name: str = "oven"
     output_path: str = "./logs/nips_experiments"
     data_path: str = f"/home/aartykov/project4/custom_project_6/data/rendered_data/nips_data/oven_101917"
     save_pred_joints: bool = True
     motion_th: float = 0.2 # motion amount threshold to detect dynamic part (in cm/rad)
+
 
 def calculate_joints(screw):
     n_revol = screw.shape[0] // 2
