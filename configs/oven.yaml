@@ -1,4 +1,5 @@
 run_id: "1"
+data_root: "data"
 data_id: "oven_101917"
 exp_name: "oven"
 start_frame: 0

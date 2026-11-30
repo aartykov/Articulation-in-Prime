@@ -26,6 +26,7 @@ import yaml
 class TrainConfig:
     run_id: str = "0"
     #scene_id: str = "scene_din080"
+    data_root: str = "data"
     data_id: str = "oven_101917"
     exp_name: str = "oven"
     num_frames: int = 120
@@ -955,8 +956,8 @@ if __name__ == "__main__":
     tensorboard_log_path.mkdir(parents=True, exist_ok=True)
     writer = SummaryWriter(log_dir=tensorboard_log_path)
     
-    # prepare data
-    data_path = Path("../custom_project_6/data/rendered_data/nips_data") / cfg.data_id
+    # prepare data (download HF dataset into ./data — see README)
+    data_path = Path(cfg.data_root) / cfg.data_id
     point_coord = np.load(data_path / "points_world_normalized.npy")
     start_frame, end_frame = cfg.start_frame, cfg.end_frame
     point_coord = point_coord[start_frame:end_frame, :, :3]  # (S, N, 3)

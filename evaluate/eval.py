@@ -12,7 +12,7 @@ class EvalConfig:
     epoch: int = 9900
     exp_name: str = "oven"
     output_path: str = "./logs/nips_experiments"
-    data_path: str = f"/home/aartykov/project4/custom_project_6/data/rendered_data/nips_data/oven_101917"
+    data_path: str = "data/oven_101917"
     save_pred_joints: bool = True
     motion_th: float = 0.2 # motion amount threshold to detect dynamic part (in cm/rad)
 

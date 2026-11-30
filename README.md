@@ -6,7 +6,7 @@
   &nbsp;
   <a href="https://arxiv.org/abs/2605.18645"><img src="docs/assets/paper-badge.svg" alt="Paper" height="36"></a>
   &nbsp;
-  <a href="https://huggingface.co/datasets"><img src="docs/assets/dataset-badge.svg" alt="Dataset" height="36"></a>
+  <a href="https://huggingface.co/datasets/artykov96/Articulation_in_Prime_Dataset"><img src="docs/assets/dataset-badge.svg" alt="Dataset" height="36"></a>
 </p>
 
 
@@ -47,11 +47,23 @@ python -c "import torch, pytorch3d, nvdiffrast, tyro, viser; print(torch.__versi
 ```
 
 ## 2. Prepare Dataset
-Use our AiP-synth / AiP-real datasets, or build a custom sequence using the PartNet objects. First download the PartNet dataset and then create point cloud sequences:
 
-1. Render with `render_dataset/render_data.py` .
-2. Process with `render_dataset/process_data.py` to produce `points_world_normalized.npy`, `scene_flow.npy`, etc.
+### Download our release
 
+```bash
+# installs into ./data  (sequences like oven_101917/, fridge_10905/, real_data/, ...)
+hf download artykov96/Articulation_in_Prime_Dataset --repo-type dataset --local-dir data
+```
+
+Dataset page: [artykov96/Articulation_in_Prime_Dataset](https://huggingface.co/datasets/artykov96/Articulation_in_Prime_Dataset)
+
+Training needs at least `points_world_normalized.npy`, `scene_flow.npy`, `cam_poses.npy`, `intrinsic_matrix.npy`, and `scale_center.npz` per sequence.
+
+### Or build a custom sequence
+
+1. Render with `render_dataset/render_data.py` (SAPIEN 3).
+2. Process with `render_dataset/process_data.py`.
+3. Point `data_root` / `data_id` in your YAML at that folder.
 
 ## 3. Run Training
 Create a config similar to `configs/oven.yaml`, then:
@@ -75,7 +87,7 @@ python evaluate/eval.py \
     --epoch 9900 \
     --exp_name oven \
     --output_path logs \
-    --data_path data/rendered_data/nips_data/oven_101917 \
+    --data_path data/oven_101917 \
     --save_pred_joints \
     --motion_th 0.2
 ```
