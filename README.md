@@ -30,23 +30,15 @@ conda activate aip
 #    https://pytorch.org/get-started/locally/
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
 
-# 2) Python deps used by this repo (not a dump of densetrack3d)
+
 pip install -r requirements.txt
 
-# 3) Packages that must match your PyTorch/CUDA build
+# 2) Packages that must match your PyTorch/CUDA build
 pip install "git+https://github.com/facebookresearch/pytorch3d.git@stable"
 pip install "git+https://github.com/NVlabs/nvdiffrast.git@v0.3.3"
 ```
 
-`requirements.txt` lists only packages **imported by AiP** (pinned to our `densetrack3d` versions). That conda env also holds many unrelated libs from other projects; those are intentionally omitted.
 
-For headless SAPIEN rendering (`render_dataset/`), also:
-
-```bash
-# sudo usermod -aG render,video $USER   # then re-login
-unset DISPLAY
-export VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/nvidia_icd.json
-```
 
 Sanity check:
 
@@ -59,7 +51,7 @@ Use our AiP-synth / AiP-real datasets, or build a custom sequence using the Part
 
 1. Render with `render_dataset/render_data.py` .
 2. Process with `render_dataset/process_data.py` to produce `points_world_normalized.npy`, `scene_flow.npy`, etc.
-3. Point `data_id` / paths in your YAML config at that folder.
+
 
 ## 3. Run Training
 Create a config similar to `configs/oven.yaml`, then:
@@ -103,6 +95,6 @@ If you use Articulation in Prime in your research, please cite:
 
 # License
 
-The paper is released under the [Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
+The code in this repository is released under the [MIT License](LICENSE).
 
-**This code repository does not include a `LICENSE` file yet.** Add one before going public (MIT or Apache-2.0 are common for research code).
+The paper is released under the [Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
