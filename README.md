@@ -11,7 +11,7 @@
 
 
 # Overview
-AiP predicts joint parameters and part segmentation from a processed monocular video captured with freely moving camera around an articulated object. It discovers articulated parts by fitting and tracking superquadric primitives over the frames. The observed points are first softly assigned to superquadrics, then superquadrics are assigned to the parts.
+Articulation in Prime predicts joint parameters and part segmentation from a processed monocular video captured with freely moving camera around an articulated object. It discovers articulated parts by fitting and tracking superquadric primitives over the frames. The observed points are first softly assigned to superquadrics, then superquadrics are assigned to the parts.
 
 
 # Quickstart
@@ -48,10 +48,10 @@ python -c "import torch, pytorch3d, nvdiffrast, tyro, viser; print(torch.__versi
 
 ## 2. Prepare Dataset
 
-### Download our release
+### Download our AiP Dataset
 
 ```bash
-# installs into ./data  (sequences like oven_101917/, fridge_10905/, real_data/, ...)
+# installs into ./data  (sequences like oven_101917/, fridge_10905/ ...)
 hf download artykov96/Articulation_in_Prime_Dataset --repo-type dataset --local-dir data
 ```
 
@@ -61,9 +61,9 @@ Training needs at least `points_world_normalized.npy`, `scene_flow.npy`, `cam_po
 
 ### Or build a custom sequence
 
-1. Render with `render_dataset/render_data.py` (SAPIEN 3).
-2. Process with `render_dataset/process_data.py`.
-3. Point `data_root` / `data_id` in your YAML at that folder.
+1. Render with `render_dataset/render_data.py` 
+2. Process with `render_dataset/process_data.py`
+
 
 ## 3. Run Training
 Create a config similar to `configs/oven.yaml`, then:
