@@ -34,7 +34,7 @@ class TrainConfig:
     img_H: int = 512
     img_W: int = 512
     num_epochs: int = 10_000 #20_000 #10_000
-    num_primitives: int = 8
+    num_primitives: int = 10
     num_parts: int = 8
 
     lr: float = 5e-3 #1e-4 #5e-3 #5e-3
@@ -932,7 +932,7 @@ if __name__ == "__main__":
 
     # logging
     log_path = (
-        Path(f"logs/nips_experiments") 
+        Path(f"logs") 
         / exp_name / cfg.run_id
     )
     visualization_log_path = log_path / "visualization"

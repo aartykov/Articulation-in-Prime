@@ -1,14 +1,44 @@
 import math
 import os
-import pdb
 import json
 import numpy as np
-import sapien.core as sapien
+import sapien
 import argparse
-from matplotlib import pyplot as plt
 import copy
 from PIL import Image
 import h5py
+
+
+MOVING_JOINT_TYPES = {
+    "revolute",
+    "prismatic",
+    "continuous",
+    "revolute_unwrapped",
+}
+
+
+def normalize_joint_type(joint_type):
+    """Map SAPIEN 3 internal types to URDF-style names for saved metadata."""
+    joint_type = str(joint_type)
+    if joint_type == "revolute_unwrapped":
+        return "revolute"
+    return joint_type
+
+
+def is_moving_joint(joint):
+    return joint.type in MOVING_JOINT_TYPES
+
+
+def link_has_visual(link):
+    entity = link.get_entity()
+    for component in entity.get_components():
+        if type(component).__name__ == "RenderBodyComponent" and len(component.render_shapes) > 0:
+            return True
+    return False
+
+
+def get_link_mask_id(link):
+    return link.get_entity().get_per_scene_id()
 
 
 def generate_pingpong_trajectory(radius, base_height, height_variation, num_frames, start_angle, end_angle, num_cycles=2, smooth_turnaround=True):
@@ -103,7 +133,7 @@ def generate_circular_trajectory(radius, start_angle, end_angle, num_steps, heig
     return np.vstack([x, y, z]).T
 
 
-def generate_camera_poses(item, num_steps=11):
+def generate_camera_poses(item, num_steps=11, traj_type='pinpong'):
     if item == "drawer" or item == 'fridge' or item == 'table' or item == 'oven' or item == 'washer' or item == 'phone' or item == 'stapler' or item == 'camera' or item == 'bucket' or item == 'faucet' or item == 'CoffeMachine':
         radius_min, radius_max = 4.0, 6.0 #2.0, 3.0 
         r = 4.5 #np.random.uniform(radius_min, radius_max)
@@ -152,10 +182,14 @@ def generate_camera_poses(item, num_steps=11):
         
 
     # Generate camera trajectory
-    cam_positions = generate_pingpong_trajectory(r, height, 2, num_steps, start_angle, end_angle, num_cycles=1, smooth_turnaround=True)
-    #cam_positions = generate_sapien_turntable_poses(r, height, 2, num_steps, start_angle, end_angle)
-    #cam_positions = generate_circular_trajectory(r, start_angle, end_angle, num_steps, height, noise_scale=0.05)
-    #cam_positions = generate_spiral_trajectory(r, start_angle, end_angle, 2.0, 3.5, num_steps, rotations=1)    
+    if traj_type == 'pinpong':
+        cam_positions = generate_pingpong_trajectory(r, height, 2, num_steps, start_angle, end_angle, num_cycles=1, smooth_turnaround=True)
+    elif traj_type == 'turntable':
+        cam_positions = generate_sapien_turntable_poses(r, height, 2, num_steps, start_angle, end_angle)
+    elif traj_type == 'circular':
+        cam_positions = generate_circular_trajectory(r, start_angle, end_angle, num_steps, height, noise_scale=0.05)
+    else:
+        cam_positions = generate_spiral_trajectory(r, start_angle, end_angle, 2.0, 3.5, num_steps, rotations=1)    
     
     return cam_positions
 
@@ -178,14 +212,6 @@ def get_camera_pos_mat(camera):
     return cam2_wolrd
 
 def set_robot_articulation(cat, robot, motion_amounts, joint_q_range=0.6, qpos=None):
-    # # urdf load
-    # loader = scene.create_urdf_loader()
-    # loader.fix_root_link = True
-    # robot = loader.load(urdf_file)
-    # assert robot, "URDF not loaded."
-
-    #import ipdb; ipdb.set_trace()
-    
     joints = robot.get_joints()
     if np.any(qpos == None):
         qpos = []
@@ -193,64 +219,47 @@ def set_robot_articulation(cat, robot, motion_amounts, joint_q_range=0.6, qpos=N
         for joint in joints:
             if joint.get_parent_link() is None:
                 continue
-            joint_type = joint.type
-            if joint_type == 'revolute' or joint_type == 'prismatic' or joint_type == 'continuous':
-                joint_limits = joint.get_limits()[0]
-                joint_range = joint_limits[1] - joint_limits[0]
-                # Randomly sets joint position within joint_q_range (default 0.6)
-                #joint_pos = np.random.uniform(joint_limits[0], joint_range*joint_q_range + joint_limits[0])
+            if is_moving_joint(joint):
                 joint_pos = motion_amounts[i]
                 i += 1
 
                 if cat == "stapler":
-                    for j in joints: 
-                        if j.name != joint.name and j.type == "revolute":
+                    for j in list(joints):
+                        if j.name != joint.name and "revolute" in str(j.type):
                             joints.remove(j)
                             qpos.append(joint_pos)
-                            #import ipdb; ipdb.set_trace()
-                    
-                
+
                 qpos.append(joint_pos)
         qpos = np.array(qpos)
         assert qpos.shape[0] == robot.get_qpos().shape[0], 'qpos shape not match.'
-    
-    
+
     robot.set_qpos(qpos=qpos)
-    
+
     return robot, qpos
 
 
 def set_joint_articulation(robot, joint_mv, motion_amount):
-    # 1. Get the current state as a reference
-    current_qpos = robot.get_qpos() 
-    active_joint_idx = 0 
+    current_qpos = robot.get_qpos()
+    active_joint_idx = 0
 
     joints = robot.get_joints()
-    
+
     qpos = []
     for joint in joints:
-        # IMPORTANT: Skip fixed joints and root links. 
-        # They do not have entries in the qpos vector.
-        if joint.type not in ['revolute', 'prismatic', 'continuous']:
+        # Skip fixed joints and root links — they are not in qpos.
+        if not is_moving_joint(joint):
             continue
-        
-        # If this is the joint we want to move
+
         if joint.name == joint_mv.name:
-            # Assign the new target position
             qpos.append(motion_amount)
-        
-        # ELSE: Assign the last known position to keep it stationary
         else:
-            # Check if we have a valid index in the current robot state
             if active_joint_idx < len(current_qpos):
                 qpos.append(current_qpos[active_joint_idx])
             else:
                 qpos.append(0.0)
-                
-        # Only increment the index for MOVABLE joints
+
         active_joint_idx += 1
 
-    # Finally, apply the full vector
     qpos = np.array(qpos)
     assert qpos.shape[0] == robot.get_qpos().shape[0], 'qpos shape not match.'
 
@@ -260,23 +269,12 @@ def set_joint_articulation(robot, joint_mv, motion_amount):
 
 
 def set_init_articulation(robot, motion_amount):
-    # 1. Get the current state as a reference
-    current_qpos = robot.get_qpos() 
-    active_joint_idx = 0 
-
-    joints = robot.get_joints()
-    
     qpos = []
-    for i, joint in enumerate(joints):
-        # IMPORTANT: Skip fixed joints and root links. 
-        # They do not have entries in the qpos vector.
-        if joint.type not in ['revolute', 'prismatic', 'continuous']:
+    for joint in robot.get_joints():
+        if not is_moving_joint(joint):
             continue
-        
         qpos.append(motion_amount)
-        
 
-    # Finally, apply the full vector
     qpos = np.array(qpos)
     assert qpos.shape[0] == robot.get_qpos().shape[0], 'qpos shape not match.'
 
@@ -286,67 +284,18 @@ def set_init_articulation(robot, motion_amount):
 
 
 def set_scene(camera_mount_actor, cam_pos, width=800, height=800):
-    # sim = sapien.Engine()
-    # renderer = sapien.SapienRenderer()
-    # sim.set_renderer(renderer)
-    # renderer = sapien.SapienRenderer()
-    # sim.set_renderer(renderer)
-    # scene_config = sapien.SceneConfig()
-    # scene = sim.create_scene(scene_config)
-    # scene.set_timestep(1 / 240.0)
-
-    # scene.set_ambient_light([0.5, 0.5, 0.5])
-    # # scene.add_directional_light([0, 1, -1], [0.5, 0.5, 0.5], shadow=True)
-    # scene.add_point_light([1, 2, 2], [1, 1, 1], shadow=True)
-    # scene.add_point_light([1, -2, 2], [1, 1, 1], shadow=True)
-    # scene.add_point_light([-1, 0, 1], [1, 1, 1], shadow=True)
-    
-    # # urdf load
-    # loader = scene.create_urdf_loader()
-    # loader.fix_root_link = True
-    # robot = loader.load(urdf_file)
-    # assert robot, "URDF not loaded."
-    # joints = robot.get_joints()
-    # qpos = []
-    # for joint in joints:
-    #     if joint.get_parent_link() is None:
-    #         continue
-    #     joint_type = joint.type
-    #     if joint_type == 'revolute' or joint_type == 'prismatic' or joint_type == 'continuous':
-    #         joint_limits = joint.get_limits()[0]
-    #         joint_range = joint_limits[1] - joint_limits[0]
-    #         # Randomly sets joint position within joint_q_range (default 0.6)
-    #         qpos.append(np.random.uniform(joint_limits[0], joint_range*joint_q_range + joint_limits[0]))
-    # qpos = np.array(qpos)
-    # assert qpos.shape[0] == robot.get_qpos().shape[0], 'qpos shape not match.'
-    # robot.set_qpos(qpos=qpos)
-    # camera_mount_actor = scene.create_actor_builder().build_kinematic()
-    # camera = scene.add_mounted_camera(
-    #     name="camera",
-    #     actor=camera_mount_actor,
-    #     pose=sapien.Pose(),  # relative to the mounted actor
-    #     width=width,
-    #     height=height,
-    #     fovx=np.deg2rad(35.0),
-    #     fovy=np.deg2rad(35.0),
-    #     near=0.1,
-    #     far=100.0,
-    # )
     forward = -cam_pos / np.linalg.norm(cam_pos)
-    left = np.cross([0, 0, 1], forward)
+    left = np.cross([0.0, 0.0, 1.0], forward)
     left = left / np.linalg.norm(left)
     up = np.cross(forward, left)
     mat44 = np.eye(4)
     mat44[:3, :3] = np.stack([forward, left, up], axis=1)
     mat44[:3, 3] = cam_pos
     camera_mount_actor.set_pose(sapien.Pose(mat44))
-    # scene.step()
-    # scene.update_render()
-    # camera.take_picture()
     return mat44
 
 def get_seg_mask(camera):
-    seg_labels = camera.get_uint32_texture("Segmentation")  # [H, W, 4]
+    seg_labels = camera.get_picture("Segmentation")  # [H, W, 4]
     part_mask_image = seg_labels[..., 1].astype(np.uint8)  # actor-level
     return part_mask_image
 
@@ -355,23 +304,20 @@ def get_link_name_and_mask_id(cabinet, moving_joints=None):
 
     articulation_information = {}
     for link, joint in zip(cabinet.get_links(), cabinet.get_joints()):
-        if len(link.get_visual_bodies()) == 0:
+        if not link_has_visual(link):
             continue
-        
-        if joint.name in moving_joints_names:
-            active = True
-        else:
-            active = False
 
+        parent_link = joint.get_parent_link()
+        parent_name = parent_link.get_name() if parent_link is not None else None
 
-        # check_mesh_bbox(base_part_mesh)
-        articulation_information[link.get_name()] = {"name": link.get_name(),
-                                                     "mask_id": link.get_id(),
-                                                     "joint_type": joint.type,
-                                                     "joint_name": joint.name,
-                                                     "parent_link": joint.get_parent_link().get_name(),
-                                                     "active" : active
-                                                     }
+        articulation_information[link.get_name()] = {
+            "name": link.get_name(),
+            "mask_id": get_link_mask_id(link),
+            "joint_type": normalize_joint_type(joint.type),
+            "joint_name": joint.name,
+            "parent_link": parent_name,
+            "active": joint.name in moving_joints_names,
+        }
     return articulation_information
 
 def change_image_background(object_mask_ids, mask_map, rgb_image):
@@ -401,10 +347,9 @@ def get_gt_joint_data(mv_joint):
     # Transform the local joint origin to world space
     #joint_world_pose = parent_link_pose.transform(joint_local_pose)
 
-    #joint_world_pose = mv_joint.get_global_pose()
-    joint_world_pose = mv_joint.get_parent_link().pose * mv_joint.get_pose_in_parent()
-    
-    if mv_joint.type == 'revolute':
+    joint_world_pose = mv_joint.get_parent_link().entity_pose * mv_joint.get_pose_in_parent()
+
+    if "revolute" in str(mv_joint.type):
         pivot_world = joint_world_pose.p
     else:
         pivot_world = None
@@ -415,10 +360,10 @@ def get_gt_joint_data(mv_joint):
     axis_world = joint_world_pose.to_transformation_matrix()[:3, 0] #[:3, :3] @ np.array([1, 0, 0])  #[:3, 0]
 
     joint_data = dict()
-    joint_data["joint_type"] = mv_joint.type
+    joint_data["joint_type"] = normalize_joint_type(mv_joint.type)
     joint_data["pivot_world"] = pivot_world.tolist() if pivot_world is not None else None
     joint_data["axis_world"] = axis_world.tolist()
-    
+
     return joint_data
 
 
@@ -439,54 +384,36 @@ def get_joint_state(robot, mv_joint):
 
 
 def render_data(args, urdf_path, cat, save_path):
-    # Read the train/test split
-    obj_ids = ['10905']
-    # with open(ins_list_file, 'r') as f:
-    #     for line in f:
-    #         if line.split(" ")[1].split("\n")[0] == cat:
-    #             obj_id = line.split(" ")[0]
-    #             obj_ids.append(obj_id)
-
     
-    
-    
-    #import ipdb; ipdb.set_trace()
+    obj_ids = args.object_id if isinstance(args.object_id, list) else [args.object_id]
     
     for object_id in obj_ids:
         print("Processing object {}".format(object_id))
 
-        # Create the scene
-        sim = sapien.Engine()
-        renderer = sapien.SapienRenderer()
-        sim.set_renderer(renderer)
-        renderer = sapien.SapienRenderer()
-        sim.set_renderer(renderer)
-        scene_config = sapien.SceneConfig()
-        scene = sim.create_scene(scene_config)
+        # Create the scene (SAPIEN 3: Scene owns the Vulkan renderer)
+        sapien.render.set_log_level("warning")
+        scene = sapien.Scene()
         scene.set_timestep(1 / 240.0)
 
         scene.set_ambient_light([0.5, 0.5, 0.5])
-        # scene.add_directional_light([0, 1, -1], [0.5, 0.5, 0.5], shadow=True)
         scene.add_point_light([1, 2, 2], [1, 1, 1], shadow=True)
         scene.add_point_light([1, -2, 2], [1, 1, 1], shadow=True)
         scene.add_point_light([-1, 0, 1], [1, 1, 1], shadow=True)
 
-
         # Create camera object
         camera_mount_actor = scene.create_actor_builder().build_kinematic()
         camera = scene.add_mounted_camera(
-            name="camera",
-            actor=camera_mount_actor,
-            pose=sapien.Pose(),  # relative to the mounted actor
-            width=int(args.width),
-            height=int(args.height),
-            fovx=np.deg2rad(35.0),
-            fovy=np.deg2rad(35.0),
-            near=0.1,
-            far=100.0,
+            "camera",
+            camera_mount_actor,
+            sapien.Pose(),
+            int(args.width),
+            int(args.height),
+            np.deg2rad(35.0),
+            0.1,
+            100.0,
         )
-
-        #import ipdb; ipdb.set_trace()
+        camera.set_fovx(np.deg2rad(35.0))
+        camera.set_fovy(np.deg2rad(35.0))
 
         # urdf load
         urdf_file = "{}/{}/mobility.urdf".format(urdf_path, object_id)
@@ -495,10 +422,8 @@ def render_data(args, urdf_path, cat, save_path):
         robot = loader.load(urdf_file)
         assert robot, "URDF not loaded."
 
-
         # Set Articulation Amounts
-        moving_joints = [joint for joint in robot.get_joints() if joint.type in ['revolute', 'prismatic', 'continuous']]
-        #import ipdb; ipdb.set_trace()
+        moving_joints = [joint for joint in robot.get_joints() if is_moving_joint(joint)]
         #moving_joints = [moving_joints[0]]
         num_moving_joints = len(moving_joints)
         min_angles = [float(x)/180 * np.pi for x in args.min_angles.split(',')]
@@ -510,7 +435,7 @@ def render_data(args, urdf_path, cat, save_path):
             else:
                 max_angles.append(np.random.randint(int(args.min_limits.split(',')[i]), int(args.max_limits.split(',')[i])) / 180 * np.pi)
         max_angles = [-90 / 180 * np.pi]#, 90 / 180 * np.pi, 40 / 180 * np.pi, 40 / 180 * np.pi]
-        ARTIC_CNT = 25
+        ARTIC_CNT = int(args.num_frames)
         num_joints = num_moving_joints 
         print(num_joints)
         steeringAngleArray = np.tile(np.linspace(0, 1, ARTIC_CNT).reshape(-1, 1), (1, num_joints)) * (np.array([max_angles]).reshape(-1) - np.array([min_angles]).reshape(-1)) + np.array([min_angles]).reshape(-1)
@@ -520,7 +445,7 @@ def render_data(args, urdf_path, cat, save_path):
         
         
         # Generate camera poses
-        cam_poses = generate_camera_poses(cat, num_steps=ARTIC_CNT * len(moving_joints))
+        cam_poses = generate_camera_poses(cat, num_steps=ARTIC_CNT * len(moving_joints), traj_type=args.traj_type)
 
 
         # Set the initial articulation state for some objects (e.g. box)
@@ -530,14 +455,7 @@ def render_data(args, urdf_path, cat, save_path):
         elif cat == 'usb':
             robot = set_init_articulation(robot, motion_amount=np.deg2rad(-80))
             scene.step()
-        # elif cat == 'bucket':
-        #     robot = set_init_articulation(robot, motion_amount=np.deg2rad(-80))
-        #     scene.step()
-        # elif cat == 'phone':
-        #     robot = set_init_articulation(robot, motion_amount=-0.7)
-        #     scene.step()
         
-
         
         render_path = os.path.join(save_path, f"{cat}_{object_id}")
         rgb_path = os.path.join(render_path, 'rgb')
@@ -582,19 +500,12 @@ def render_data(args, urdf_path, cat, save_path):
                 #import ipdb; ipdb.set_trace()
 
                 intrinsic_matrix = camera.get_intrinsic_matrix()
-                #result = {"camera_intrinsic": intrinsic_matrix}
-                rgba = camera.get_float_texture('Color')
+                rgba = np.asarray(camera.get_picture("Color"))
                 rgb = rgba[:, :, :3]
-                #result["rgb_image"] = rgb_img
                 # Each pixel is (x, y, z, render_depth) in camera space (OpenGL/Blender)
-                # The first 3 channels represent the 3D position of each pixel in the OpenGL camera space, 
-                # and the last channel stores the z-buffer value commonly used in rendering. 
-                position = camera.get_float_texture('Position')
+                position = np.asarray(camera.get_picture("Position"))
                 depth_map = -position[..., 2]
-                #import ipdb; ipdb.set_trace()
                 camera2world_matrix = get_camera_pos_mat(camera)
-                #result["depth_map"] = depth_map
-                #result["camera2world_matrix"] = camera2world_matrix
                 part_mask_image = get_seg_mask(camera)
                 print("Unique part ids in the segmentation map: ", np.unique(part_mask_image))
                 #result["part_mask_map"] = part_mask_image.astype(np.uint8)
@@ -630,26 +541,12 @@ def render_data(args, urdf_path, cat, save_path):
                 render_cnt += 1
 
 
-                # Retrieve state of the joint in world space
-                child_link_pose = mv_joint.get_child_link().get_pose()
-                # if mv_joint.type == 'revolute':
-                #     joint_states.append(child_link_pose.q)
-                # else:
-                #     joint_states.append(child_link_pose.p)
-                
-                #joint_states.append(motion_amount)
                 joint_state = get_joint_state(robot, mv_joint)
                 joint_states.append(joint_state)
 
-
-                # if render_cnt == 15:
-                #     import ipdb; ipdb.set_trace()
-                
-                
-                #part_transforms.append(child_link_pose.to_transformation_matrix().tolist())
                 # Record the world transform of each part for this articulation state
                 for joint in moving_joints:
-                    clink_pose = joint.get_child_link().get_pose()
+                    clink_pose = joint.get_child_link().get_entity_pose()
                     part_transforms_world[joint.get_child_link().get_name()].append(clink_pose.to_transformation_matrix().tolist())
             
             
@@ -692,50 +589,46 @@ def render_data(args, urdf_path, cat, save_path):
         with open(os.path.join(render_path, 'joint_articulation_order.json'), 'w') as f:
             json.dump(joint_art_queue, f)
 
-        # Save part transforms in world space
-        fixed_joint = [joint for joint in robot.get_joints() if joint.type == 'fixed'][0]
-        part_transforms_static_link = [fixed_joint.get_child_link().get_pose().to_transformation_matrix().tolist() for i in range(len(cam_poses))]
+        # Save part transforms in world space (prefer non-root fixed joints with a parent)
+        fixed_joints = [
+            joint for joint in robot.get_joints()
+            if joint.type == "fixed" and joint.get_parent_link() is not None
+        ]
+        if not fixed_joints:
+            fixed_joints = [joint for joint in robot.get_joints() if joint.type == "fixed"]
+        fixed_joint = fixed_joints[0]
+        part_transforms_static_link = [
+            fixed_joint.get_child_link().get_entity_pose().to_transformation_matrix().tolist()
+            for _ in range(len(cam_poses))
+        ]
         part_transforms_world[fixed_joint.get_child_link().get_name()] = part_transforms_static_link
         # Change keys to mask_ids
         part_transforms_world_new = {}
         for link_name, info in part_transforms_world.items():
+            if link_name not in articulation_information:
+                continue
             mask_id = str(articulation_information[link_name]['mask_id'])
             part_transforms_world_new[mask_id] = info
 
-        #np.savez(os.path.join(render_path, 'part_transforms_world.npz'), **part_transforms_world_new)
-
-
-        
         # Remove robot from the scene
         scene.remove_articulation(robot)
-
-        # Clean up scene
         del scene
-        del scene_config
 
-        # Clean up renderer
-        sim.set_renderer(None)   # detach renderer first
-        del renderer
-
-        # Clean up engine
-        del sim
-
-        
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('--urdf_path', default='/home/aartykov/articulated-pose/dataset/sapien/', help='name of the dataset we use')
-    parser.add_argument('--save_path', default='./data/rendered_data/nips_data/', help='name of the dataset we use')
-    parser.add_argument('--cat', default='fridge', help='name of the dataset we use')
-    #parser.add_argument('--render_view_id', default=1, help='name of the dataset we use')
-    #parser.add_argument('--view_render', default=0, help='name of the dataset we use')
-    parser.add_argument('--height', default='512', help='name of the dataset we use')
-    parser.add_argument('--width', default='512', help='name of the dataset we use')
-    #parser.add_argument('--ins_list_file', default='train', help='name of the dataset we use')
+    parser.add_argument('--urdf_path', default='/ssd2/arslan/dataset/sapien/', help='name of the dataset we use')
+    parser.add_argument('--save_path', default='./tmp/dataset/', help='name of the dataset we use')
+    parser.add_argument('--cat', default='fridge', help='name of the object')
+    parser.add_argument('--object_id', default='10905', help='object ID')
+    parser.add_argument('--height', default='512', help='img height')
+    parser.add_argument('--width', default='512', help='img width')
     parser.add_argument('--min_limits', default='30', help='min articulation amounts')
     parser.add_argument('--max_limits', default='50', help='max articulation amounts')
     parser.add_argument('--min_angles', default='0', help='min articulation angles')
-    #parser.add_argument('--num_moving_parts', default=1, help='number of moving parts to articulate')
+    parser.add_argument('--traj_type', default='pinpong', help='camera trajectory type')
+    parser.add_argument('--num_frames', default='25', help='number of frames to generate')
+   
     args = parser.parse_args()
     render_data(args, args.urdf_path, args.cat, args.save_path)
 

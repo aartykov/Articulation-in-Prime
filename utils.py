@@ -68,27 +68,23 @@ def get_initial_shape_logits(target_eps):
 
 
 def initialize_primitive_shapes(M):
-    """
-    Initializes a mixed batch of M primitives.
-    Adjust the mix based on your specific drawer parts.
-    """
-    # Define our target (eps1, eps2) pairs
-    cuboid   = [0.1, 0.1]
-    cylinder = [0.1, 1.0]
-    sphere   = [1.0, 1.0]
-    
-    # Example: Create a balanced mix for M=6
-    # (2 Cuboids, 2 Cylinders, 2 Spheres)
-    target_matrix = torch.tensor([
-        cuboid, cuboid, cuboid,
-        cylinder, cylinder, cylinder, #cylinder, cylinder,
-        sphere, sphere, #sphere, sphere,
-    ])
-    
-    # Get the raw values for self._shape
+    shapes = torch.tensor([
+        [0.1, 0.1],  # cuboid
+        [0.1, 1.0],  # cylinder
+        [1.0, 1.0],  # sphere
+    ], dtype=torch.float32)
+
+    n_types = shapes.shape[0]
+    base, rem = divmod(M, n_types)
+    counts = [base + (1 if i < rem else 0) for i in range(n_types)]
+
+    target_matrix = torch.cat(
+        [shapes[i].expand(counts[i], -1) for i in range(n_types) if counts[i] > 0],
+        dim=0,
+    )  # (M, 2)
+
     raw_shape_weights = get_initial_shape_logits(target_matrix)
-    
-    return nn.Parameter(raw_shape_weights) # (M, 2)
+    return nn.Parameter(raw_shape_weights)  # (M, 2)
 
 
 

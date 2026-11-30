@@ -8,25 +8,11 @@ from typing import Optional
 
 import numpy as np
 import torch
-import matplotlib.pyplot as plt
 import viser
-import viser.transforms as tf
 from pytorch3d.utils import ico_sphere
 from trimesh import Trimesh
 from trimesh.visual import ColorVisuals
 import trimesh
-
-def detect_static_part(motion_amounts, thresh=0.15):
-    """
-        motion_amounts: (T, P)
-
-    """
-
-    # Calculate net displacement amount for each part
-    net_disp = np.abs(motion_amounts[-1, :] - motion_amounts[0, :]) # (P,)
-
-    return net_disp < thresh
-
 
 
 
@@ -36,7 +22,10 @@ def create_arrow(start, end, radius=0.01, head_radius=0.02, head_length=0.05, cy
 
     direction = end - start
     length = np.linalg.norm(direction)
-    direction /= length
+    if length < 1e-8:
+        direction = np.array([0.0, 0.0, 1.0])
+    else:
+        direction = direction / length
 
     shaft_length = cylinder_length #max(length - head_length, 1e-6)
 
@@ -198,10 +187,7 @@ class SuperquadricScene(PrimitiveScene):
             primitive_params["shape"],
             primitive_params["R_twist"],
             primitive_params["t_twist"],
-            
-            #primitive_params["R_twist"],
-            #primitive_params["t_twist"],
-            #primitive_params["pivot_twist"],
+  
         )
         device = scale.device
         B, N, _ = scale.shape
@@ -222,10 +208,8 @@ class SuperquadricScene(PrimitiveScene):
         # (B, N, V, 3)
 
         # Transform the vertices according to the twist transformation
-        #verts = (R_twist[:, :, None, :, :] @ (verts - pivot_twist[:, :, None, :])[..., None]).squeeze(-1) + t_twist[:, :, None, :] + pivot_twist[:, :, None, :]
         verts = (R_twist[:, :, None, :, :] @ (verts)[..., None]).squeeze(-1) + t_twist[:, :, None, :]
-        #verts = (T_all[:, :, :3, :3][:, :, None, :, :] @ (verts)[..., None]).squeeze(-1) + T_all[:, :, :3, 3][:, :, None, :]
-
+        
         # create a batch of faces
         offsets = (torch.arange(N, device=device) * V)[:, None, None]  # (N, 1, 1)
         faces_per_scene = faces[None] + offsets  # (N, F, 3)
@@ -233,15 +217,7 @@ class SuperquadricScene(PrimitiveScene):
 
         # Return only the primitives with high confidence for visualization
         V = verts.shape[-2]
-        F = faces.shape[-2]
-        #primitive_conf = torch.cat([torch.ones(1, 1).to(primitive_conf.device), primitive_conf], dim=1)  # (1, N+1)
-        #conf_mask = primitive_alpha[None] > 0.5  # (1, N)
-        #print(conf_mask.shape)
-        #verts = verts[conf_mask[:, :, None, None].expand_as(verts)].view(B, -1, V, 3)  # (B, N_visible*V, 3)
-        #faces = faces[conf_mask[:, :, None, None].expand_as(faces)].view(B, -1, F, 3)  # (B, N_visible*F, 3)
-
-        #print(verts.shape, faces.shape)
-
+        
         return verts, faces
 
 
@@ -276,31 +252,26 @@ def generate_ncolors(num):
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument('--run_id', default='1', help='exp run id')
-    parser.add_argument('--exp_name', default='nips_experiments/oven', help='name of the experiment')
-    parser.add_argument('--num_frames', default=120, type=int, help='number of frames to use')
+    parser.add_argument('--run_id', default='0', help='exp run id')
+    parser.add_argument('--exp_name', default='oven', help='name of the experiment')
+    parser.add_argument('--num_instances', default=10, type=int, help='number of primitives')
+    parser.add_argument('--num_parts', default=8, type=int, help='number of parts')
     args = parser.parse_args()
 
-
-    NUM_INSTANCE = 8 #8 #6 #7
-    COLORS = generate_ncolors(NUM_INSTANCE)
-
-
+    # Colors keyed by part index (point/primitive seg uses part IDs)
+    COLORS = generate_ncolors(args.num_parts)
 
     # params
     log_dir = Path("logs")
-    experiment_name = f"{args.exp_name}/{args.run_id}" #"2026-02-13_16-26-29"
-    if experiment_name is None:
-        # use the latest experiment
-        experiment_name = sorted(log_dir.iterdir())[-1].name
+    experiment_name = f"{args.exp_name}/{args.run_id}"
     experiment_dir = log_dir / experiment_name / "visualization"
     epochs = [
         int(p.stem.split("_")[-1]) for p in (experiment_dir / "primitive_params").iterdir()
     ]
     num_epochs = max(epochs)
-    epoch_step = num_epochs // (len(epochs) - 1)
+    epoch_step = max(1, num_epochs // max(1, len(epochs) - 1))
 
-    SEQ_LENGTH = np.load(experiment_dir / "point_coord.npy").shape[0] #args.num_frames #30
+    SEQ_LENGTH = np.load(experiment_dir / "point_coord.npy").shape[0] 
 
     # visualization setup
     server = viser.ViserServer(port=8080)
@@ -332,8 +303,6 @@ if __name__ == "__main__":
 
     def update_point():
         point_coord = np.load(experiment_dir / "point_coord.npy")[timestep_slider.value]
-        #point_normal = np.load(experiment_dir / "point_normal.npy")[timestep_slider.value]
-        # (N, 3)
         
         # color by segmentation
         if point_seg_checkbox.value:
@@ -343,21 +312,10 @@ if __name__ == "__main__":
             part_seg = np.load(
                 experiment_dir / "sq_part_seg" / f"epoch_{epoch_slider.value}.npy"
             )  # (M, P)
-            joint_params = np.load(
-                    experiment_dir / "joint_params" / f"epoch_{epoch_slider.value}.npz"
-                )
-            theta = joint_params['theta'] # (S, P, 1)
-            #static_part_mask = detect_static_part(theta[:, :, 0], thresh=0.15)
-
+            
             
             W_combined = point_seg @ part_seg  # (N, P)
             point_seg = np.argmax(W_combined, axis=-1)  # (N,)
-
-            # Detect and combine the static parts into a single segment
-            # static_parts = np.where(static_part_mask)[0]  # indices of static parts
-            # if len(static_parts) > 0:
-            #     static_mask = np.isin(point_seg, static_parts)  # (N,) boolean mask for points belonging to static parts
-            #     point_seg[static_mask] = NUM_INSTANCE - 1  # assign a new segment index for all static points
 
 
             point_color = COLORS[point_seg]  # (N, 3)
@@ -378,17 +336,7 @@ if __name__ == "__main__":
         )
 
         
-        # # display point normals
-        # normal_extremities = np.concatenate([
-        #     point_coord[:, None],
-        #     point_coord[:, None] + 0.05 * point_normal[:, None]
-        # ], axis=1)  # (N, 2, 3)
-        # normal = server.scene.add_line_segments(
-        #     "/point_normal",
-        #     points=normal_extremities,
-        #     line_width=0.5,
-        #     colors=(0.0, 1.0, 0.0),
-        # )
+        
             
 
     def update_mesh():
@@ -397,30 +345,20 @@ if __name__ == "__main__":
             experiment_dir / "primitive_params" / f"epoch_{epoch_slider.value}.npz"
         )
         
-        #pivot_twist = torch.from_numpy(primitive_params['pivot_twist']) # (1, N, 3)
-        #omega = torch.from_numpy(primitive_params['omega'])[None, ...] # (1, N, 3)
+        
         translation_base = torch.from_numpy(primitive_params['translation_base']) # (1, N, 3)
-        #logits = torch.from_numpy(primitive_params['logits_joint']) # (1, N)
         alpha = torch.from_numpy(primitive_params['alpha']) # (1, N)
         tau = torch.from_numpy(primitive_params['tau']) # (1,)
         theta = torch.from_numpy(primitive_params['theta']) # (S, N, 1)
-        #primitive_conf = torch.from_numpy(primitive_params['primitive_conf']) # (1, N)
-        primitive_screw = torch.from_numpy(primitive_params['screw']) # (N, 6)
         primitive_params = {
             k: torch.from_numpy(v)[None, timestep_slider.value]
             for k, v in primitive_params.items() if k not in ["pivot_twist", "translation_base", "omega", "primitive_conf", 'alpha', 'screw', 'tau', 'theta', 'alloc_sq_part']
         }
-        #primitive_params['pivot_twist'] = pivot_twist
         primitive_params['translation_base'] = translation_base
-        #primitive_params['logits'] = logits
         primitive_params['alpha'] = alpha
         primitive_params['tau'] = tau
         primitive_params['theta'] = theta
-        #primitive_params['primitive_conf'] = primitive_conf
-        #primitive_params['omega'] = omega
-        #primitive_params['screw'] = primitive_screw
-        
-
+       
         # Keep only the visible primitives for visualization
         valid_mask = alpha >= 0.5
         
@@ -429,123 +367,89 @@ if __name__ == "__main__":
             if k in ['theta', 'alloc_sq_part']:
                 continue
             if len(v.shape) >= 3:  # (B, N, dim)
-                print(k)
                 primitive_params[k] = v[:, valid_mask]
             elif len(v.shape) == 2:  # (B, N)
-                #print(v.shape)
-                print(k)
                 primitive_params[k] = v[valid_mask]
             else:
                 continue
-            #import ipdb; ipdb.set_trace()
-            #break
-
 
         primitive_scene = SuperquadricScene(primitive_params)
-        primitive_color = COLORS  # (K, 3)
-
-        print('Active Colors: ', primitive_color[(alpha >= 0.4)])
 
         part_seg = np.load(
             experiment_dir / "sq_part_seg" / f"epoch_{epoch_slider.value}.npy"
         )  # (M, P)
         primitive_col = part_seg.argmax(axis=-1)  # (M,)
         primitive_color = COLORS[primitive_col]  # (M, 3)
-        #primitive_color = part_seg @ COLORS
 
-
-        
         global mesh
         mesh = server.scene.add_mesh_trimesh(
             "/mesh",
-            mesh=primitive_scene.trimesh(color=primitive_color[valid_mask]),
+            mesh=primitive_scene.trimesh(color=primitive_color[valid_mask.numpy()]),
             wxyz=(1.0, 0.0, 0.0, 0.0),
             position=(0.0, 0.0, 0.0),
             visible=mesh_checkbox.value,
         )
 
-
-        #"""
         point_seg = np.load(
-                experiment_dir / "point_sq_seg" / f"epoch_{epoch_slider.value}.npy"
-            )[timestep_slider.value]  # (N, M)
-        
+            experiment_dir / "point_sq_seg" / f"epoch_{epoch_slider.value}.npy"
+        )[timestep_slider.value]  # (N, M)
+
         W_combined = point_seg @ part_seg  # (N, P)
-        point_seg = np.argmax(W_combined, axis=-1)  # (N,)
-        active_parts = np.unique(primitive_col)
 
         joint_params = np.load(
-                    experiment_dir / "joint_params" / f"epoch_{epoch_slider.value}.npz"
-                )
-        screw_pred = joint_params['screw'] # (2P, 6)
-       
+            experiment_dir / "joint_params" / f"epoch_{epoch_slider.value}.npz"
+        )
+        screw_pred = joint_params['screw']  # (2P, 6)
 
         n_revol = W_combined.shape[1] // 2
-        print('Revolute joints: ', n_revol)
         eps = 1e-8
-        w_revol = torch.from_numpy(screw_pred[:n_revol, :3]) # (P, 3)
-        axis_revol = w_revol / (torch.norm(w_revol, dim=1, keepdim=True) + eps) # normalize to get unit rotation axis
+        w_revol = torch.from_numpy(screw_pred[:n_revol, :3])  # (P, 3)
+        axis_revol = w_revol / (torch.norm(w_revol, dim=1, keepdim=True) + eps)
 
-        q_raw = torch.from_numpy(screw_pred[:n_revol, 3:]) # (P, 3)
-        q_ortho = q_raw - torch.sum(q_raw * w_revol, dim=1, keepdim=True) * w_revol 
-        pivot_revol = q_ortho 
+        q_raw = torch.from_numpy(screw_pred[:n_revol, 3:])  # (P, 3)
+        q_ortho = q_raw - torch.sum(q_raw * w_revol, dim=1, keepdim=True) * w_revol
+        pivot_revol = q_ortho
 
-        v_pris = torch.from_numpy(screw_pred[n_revol:, :3]) # (P, 3)
-        axis_pris = v_pris / (torch.norm(v_pris, dim=1, keepdim=True) + eps) # normalize to get unit translation axis
+        v_pris = torch.from_numpy(screw_pred[n_revol:, :3])  # (P, 3)
+        axis_pris = v_pris / (torch.norm(v_pris, dim=1, keepdim=True) + eps)
 
-        
-
-        # Visualize the twist axis for each active part
-        active_parts = [0, 1, 2, 3, 4, 5, 6, 7] #np.unique(primitive_col)
+        # Visualize the twist axis for each active part (do not overwrite `mesh`)
+        active_parts = np.unique(primitive_col[valid_mask.numpy()])
+        k = args.num_parts // 2 - 1
         for part in active_parts:
-            if part <= 3: #if w_revol >= 0.5: # Revolute joint
+            if part <= k:  # Revolute joint
                 axis = axis_revol[part].cpu().numpy()  # (3,)
                 pivot = pivot_revol[part].cpu().numpy()  # (3,)
-                # if part == 2:
-                #     print('pivot: ', pivot)
                 start = pivot
-                end = pivot + axis * 0.6  # controls shaft length
-                arrow_mesh = create_arrow(start, end, radius=0.02, head_radius=0.04, head_length=0.08, cylinder_length=0.5)
-                mesh = server.scene.add_mesh_simple(
-                                            name=f"axis_{part}",
-                                            vertices=np.asarray(arrow_mesh.vertices).astype(np.float32),
-                                            faces=np.asarray(arrow_mesh.faces).astype(np.int32),
-                                            color=(255, 0, 0),
-                                        )
-            elif part > 3:  # Prismatic joint
-                j_prism = part - W_combined.shape[1] // 2
+                end = pivot + axis * 0.6
+                arrow_mesh = create_arrow(
+                    start, end, radius=0.02, head_radius=0.04,
+                    head_length=0.08, cylinder_length=0.5,
+                )
+                server.scene.add_mesh_simple(
+                    name=f"axis_{part}",
+                    vertices=np.asarray(arrow_mesh.vertices).astype(np.float32),
+                    faces=np.asarray(arrow_mesh.faces).astype(np.int32),
+                    color=(255, 0, 0),
+                )
+            else:  # Prismatic joint
+                j_prism = part - n_revol
                 axis = axis_pris[j_prism].cpu().numpy()  # (3,)
-                pivot = (0, 0, 0)  # (3,)
+                pivot = (0, 0, 0)
                 start = pivot
-                end = pivot + axis * 0.6  # controls shaft length
-                arrow_mesh = create_arrow(start, end, radius=0.02, head_radius=0.04, head_length=0.08, cylinder_length=0.5)
-                mesh = server.scene.add_mesh_simple(
-                                            name=f"axis_{part}",
-                                            vertices=np.asarray(arrow_mesh.vertices).astype(np.float32),
-                                            faces=np.asarray(arrow_mesh.faces).astype(np.int32),
-                                            color=(0, 255, 0),
-                                        )
+                end = pivot + axis * 0.6
+                arrow_mesh = create_arrow(
+                    start, end, radius=0.02, head_radius=0.04,
+                    head_length=0.08, cylinder_length=0.5,
+                )
+                server.scene.add_mesh_simple(
+                    name=f"axis_{part}",
+                    vertices=np.asarray(arrow_mesh.vertices).astype(np.float32),
+                    faces=np.asarray(arrow_mesh.faces).astype(np.int32),
+                    color=(0, 255, 0),
+                )
 
-        #"""
-
-        
-        # # display points sampled on superquadric surfaces
-        # point_coord_sq = np.load(
-        #     experiment_dir / "point_coord_sq" / f"epoch_{epoch_slider.value}.npy"
-        # )[timestep_slider.value]  # (N, 3)
-        
-        # global point_sq
-        # point_sq = server.scene.add_point_cloud(
-        #     "/point_cloud_sq",
-        #     points=point_coord_sq,
-        #     colors=np.ones_like(point_coord_sq) * np.array([[1.0, 0.0, 1.0]]),
-        #     wxyz=(1.0, 0.0, 0.0, 0.0),
-        #     position=(0.0, 0.0, 0.0),
-        #     point_shape="circle",
-        #     point_size=0.01,
-        #     visible=mesh_checkbox.value,
-        # )
-
+       
 
     @epoch_slider.on_update
     def on_epoch_change(_):
@@ -567,41 +471,21 @@ if __name__ == "__main__":
         # update point colors only
         if point_seg_checkbox.value:
             point_seg = np.load(
-                experiment_dir / "sq_point_seg" / f"epoch_{epoch_slider.value}.npy"
+                experiment_dir / "point_sq_seg" / f"epoch_{epoch_slider.value}.npy"
             )[timestep_slider.value]  # (N, M)
             part_seg = np.load(
                 experiment_dir / "sq_part_seg" / f"epoch_{epoch_slider.value}.npy"
             )  # (M, P)
-            joint_params = np.load(
-                    experiment_dir / "joint_params" / f"epoch_{epoch_slider.value}.npz"
-                )
-            theta = joint_params['theta'] # (S, P, 1)
-            #static_part_mask = detect_static_part(theta[:, :, 0], thresh=0.15)
-            
+
             W_combined = point_seg @ part_seg  # (N, P)
             point_seg = np.argmax(W_combined, axis=-1)  # (N,)
 
-            print('Active parts: ', np.unique(point_seg))
-
-            # Detect and combine the static parts into a single segment
-            # static_parts = np.where(static_part_mask)[0]  # indices of static parts
-            # if len(static_parts) > 0:
-            #     static_mask = np.isin(point_seg, static_parts)  # (N,) boolean mask for points belonging to static parts
-            #     point_seg[static_mask] = NUM_INSTANCE - 1  # assign a new segment index for all static points
-
-            #point_seg = np.argmax(point_seg, axis=-1)  # (N,)
             point_color = COLORS[point_seg]  # (N, 3)
         else:
             point_color = np.zeros_like(point.colors)
         point.colors = point_color
 
-
-
     server.scene.world_axes.visible = True
-
-    
-
-        
 
     update_point()
     update_mesh()

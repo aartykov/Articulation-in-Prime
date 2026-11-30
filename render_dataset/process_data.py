@@ -1,6 +1,5 @@
 import copy
 import os
-import pdb
 import json
 import numpy as np
 import argparse
@@ -10,6 +9,16 @@ import h5py
 from glob import glob
 from pytorch3d.ops import sample_farthest_points
 import torch
+
+
+def is_revolute_joint(joint_type):
+    """SAPIEN 3 reports revolute joints as 'revolute_unwrapped'."""
+    return "revolute" in str(joint_type)
+
+
+def is_fixed_joint(joint_type):
+    return str(joint_type) == "fixed"
+
 
 def pc_camera_to_world(pc, extrinsic):
     R = extrinsic[:3, :3]
@@ -176,22 +185,20 @@ from scipy.spatial.transform import Rotation as R
 def calculate_scene_flow_2(frame_idx, joint_data_gt, articulations, points, object_part_masks):
     scene_flow = np.zeros_like(points) # (N, 3)
     for link_name, link_data in articulations.items():
-            if link_data['joint_type'] != 'fixed':
+            if not is_fixed_joint(link_data['joint_type']):
                 joint_name = link_data['joint_name']
                 joint_data = joint_data_gt[joint_name]
                 part_id = link_data['mask_id']
-                if joint_data['joint_type'] == 'revolute':
+                axis = np.array(joint_data['axis_world'])
+                axis = axis / (np.linalg.norm(axis) + 1e-6)
+                rel_angle = joint_data['joint_states'][frame_idx] - joint_data['joint_states'][frame_idx-1]
+                if is_revolute_joint(joint_data['joint_type']):
                     pivot = np.array(joint_data['pivot_world'])
-                    axis = np.array(joint_data['axis_world'])
-                    axis = axis / (np.linalg.norm(axis) + 1e-6)
-                    rel_angle = joint_data['joint_states'][frame_idx] - joint_data['joint_states'][frame_idx-1]
                     axis_angle = axis * rel_angle
                     rot = R.from_rotvec(axis_angle)
                     rot_mat = rot.as_matrix()
                     scene_flow_all = (rot_mat @ (points - pivot).T).T + pivot[None, :] - points
                     scene_flow[object_part_masks == int(part_id)] = scene_flow_all[object_part_masks == int(part_id)]
-                    # if frame_idx == 25:
-                    #     import ipdb; ipdb.set_trace()
                 else:
                     translation = axis * rel_angle
                     scene_flow_all = points + translation - points
@@ -253,7 +260,7 @@ def calculate_scene_flow_3(artic_cnt, frame_idx, part_art_order, joint_data_gt, 
             axis = np.array(joint_data['axis_world'])
             axis = axis / (np.linalg.norm(axis) + 1e-6)
 
-            if joint_data['joint_type'] == 'revolute':
+            if is_revolute_joint(joint_data['joint_type']):
                 pivot = np.array(joint_data['pivot_world'])
                 rot_mat = R.from_rotvec(axis * rel_delta).as_matrix()
                 new_pts[mask] = (rot_mat @ (points[mask] - pivot).T).T + pivot
@@ -309,19 +316,16 @@ def calculate_point_tracks(frame_idx, part_art_order,  joint_data_gt, articulati
             joint_data = joint_data_gt[joint_name].item()
             part_id = link_data['mask_id']    
             for track_frame_idx in range(frame_idx, frame_idx + tracks_length):
-                if joint_data['joint_type'] == 'revolute':
+                axis = np.array(joint_data['axis_world'])
+                axis = axis / (np.linalg.norm(axis) + 1e-6)
+                rel_angle = joint_data['joint_states'][track_frame_idx] - joint_data['joint_states'][frame_idx]
+                if is_revolute_joint(joint_data['joint_type']):
                     pivot = np.array(joint_data['pivot_world'])
-                    axis = np.array(joint_data['axis_world'])
-                    axis = axis / (np.linalg.norm(axis) + 1e-6)
-
-                    rel_angle = joint_data['joint_states'][track_frame_idx] - joint_data['joint_states'][frame_idx]
                     axis_angle = axis * rel_angle
                     rot = R.from_rotvec(axis_angle)
                     rot_mat = rot.as_matrix()
-                    points_next = (rot_mat @ (points - pivot).T).T + pivot[None, :] 
+                    points_next = (rot_mat @ (points - pivot).T).T + pivot[None, :]
                     points[object_part_masks == int(part_id)] = points_next[object_part_masks == int(part_id)]
-                    # if frame_idx == 25:
-                    #     import ipdb; ipdb.set_trace()
                 else:
                     translation = axis * rel_angle
                     points_next = points + translation
@@ -348,9 +352,9 @@ def calculate_point_tracks(artic_cnt, render_path, frame_idx, part_art_order, jo
         # If the global frame is before this part's turn: it's at the start (0)
         if global_f_idx < order * ARTIC_CNT:
             return joint_states[0]
-        # If the global frame is after this part's turn: it's at the end (49)
+        # If the global frame is after this part's turn: it's at the end
         elif global_f_idx >= (order + 1) * ARTIC_CNT:
-            return joint_states[14]
+            return joint_states[ARTIC_CNT - 1]
         # Otherwise, it is currently articulating
         else:
             local_idx = global_f_idx % ARTIC_CNT
@@ -383,7 +387,7 @@ def calculate_point_tracks(artic_cnt, render_path, frame_idx, part_art_order, jo
             axis = np.array(joint_data['axis_world'])
             axis = axis / (np.linalg.norm(axis) + 1e-6)
 
-            if joint_data['joint_type'] == 'revolute':
+            if is_revolute_joint(joint_data['joint_type']):
                 pivot = np.array(joint_data['pivot_world'])
                 rot_mat = R.from_rotvec(axis * rel_delta).as_matrix()
                 new_pts[mask] = (rot_mat @ (points[mask] - pivot).T).T + pivot
@@ -397,6 +401,7 @@ def calculate_point_tracks(artic_cnt, render_path, frame_idx, part_art_order, jo
     # Initialize track arrays
     fwd_tracks = np.zeros((tracks_length, N, 3))
     bwd_tracks = np.zeros((tracks_length, N, 3))
+    os.makedirs(os.path.join(render_path, "point_tracks"), exist_ok=True)
 
     # Calculate tracks
     for i in range(tracks_length):
@@ -414,51 +419,34 @@ def calculate_point_tracks(artic_cnt, render_path, frame_idx, part_art_order, jo
 
 
 
-def process_data(render_dir_path, cat):
-    # Read the train/test split
-    obj_ids = ['100757']
-    # with open(ins_list_file, 'r') as f:
-    #     for line in f:
-    #         if line.split(" ")[1].split("\n")[0] == cat:
-    #             obj_id = line.split(" ")[0]
-    #             obj_ids.append(obj_id)
-    
-    #os.makedirs(save_path, exist_ok=True)
+def process_data(render_dir_path, cat, object_id):
+    obj_ids = object_id if isinstance(object_id, list) else [object_id]
 
     for object_id in obj_ids:
-        # anno_links = "{}/{}/target_part_info.json".format(urdf_path, object_id)
-        # with open(anno_links, 'r') as f:
-        #     anno_links = json.load(f)
-        
-        
+        render_path = os.path.join(render_dir_path, f"{cat}_{object_id}")
+        print(f"Processing {render_path}")
 
-        render_path = os.path.join(render_dir_path, f"{cat}_debug")
-
-        # Loop over all states and views
-        #for artic_state in range(20):
-            #for view_id in range(5):
-        #render_file_path = os.path.join(render_path, str(artic_state), str(view_id))
-        #print("Processing: ", render_file_path)
-        #render_data = np.load(render_file_path + '/render.npz', allow_pickle=True)
         intrinsics = np.load(render_path + '/intrinsic_matrix.npy')
         cam_poses = np.load(render_path + '/cam_poses.npy')
         with open(render_path + '/articulation.json', 'r') as f:
             articulations = json.load(f)
             object_mask_ids = []
-            new_ids = np.arange(len(articulations.items()) - 1) + 1 
+            n_moving = sum(
+                1 for link_data in articulations.values()
+                if (not is_fixed_joint(link_data['joint_type'])) and link_data.get('active', True)
+            )
+            new_ids = np.arange(max(n_moving, 1)) + 1
             new_link_ids = {}
             k = 0
             for link_name, link_data in articulations.items():
                 object_mask_ids.append(link_data["mask_id"])
-                
-                if link_data['joint_type'] == 'fixed' or link_data['active'] == False:
+
+                if is_fixed_joint(link_data['joint_type']) or link_data.get('active', True) is False:
                     fixed_link_mask_id = link_data["mask_id"]
                     new_link_ids[link_data["mask_id"]] = 0
                 else:
                     new_link_ids[link_data["mask_id"]] = new_ids[k].item()
                     k += 1
-
-        #part_transforms_world = np.load(render_path + '/part_transforms_world.npz', allow_pickle=True)
 
         joint_data_gt = np.load(render_path + '/joint_data_gt.npz', allow_pickle=True)
 
@@ -476,28 +464,23 @@ def process_data(render_dir_path, cat):
             joint_data_gt_augmented[joint_name] = joint_data
             artic_cnt = len(states_original)
 
-
-        #import ipdb; ipdb.set_trace()
-
         depth_paths = sorted(glob(os.path.join(render_path, 'depth', '*.h5')))
         rgb_paths = sorted(glob(os.path.join(render_path, 'rgb', '*.png')))
         mask_paths = sorted(glob(os.path.join(render_path, 'mask', '*.png')))
+        assert len(depth_paths) > 0, f"No depth files found in {render_path}/depth"
         render_data = {'camera_intrinsic': intrinsics}
         points_world = []
         grid_coords = []
         point_ids = []
         scene_flow_all = []
         part_ids_old = []
-        per_point_rgb_all = []
-        per_points_all = []
-        masks = []
-        coords_all = []
         for i in range(len(depth_paths)):
             rgb = np.array(Image.open(rgb_paths[i]))
             depth = np.array(h5py.File(depth_paths[i], 'r')['data'])
             mask = np.array(Image.open(mask_paths[i]))
             camera2world_matrix = cam_poses[i]
 
+            # render_data.py stores background as 255
             mask[mask == 255] = 0
             coords = np.array(np.nonzero(mask)).T # (N, 2) --> (row, column) format
             
@@ -508,15 +491,7 @@ def process_data(render_dir_path, cat):
             
             world_point_clouds, per_point_rgbs, object_part_masks, _ = get_point_cloud(render_data,
                                                                                     object_mask_ids)
-            
-            
-            
-            # if i < len(depth_paths) - 1:
-            #     scene_flow = calculate_scene_flow(i, part_transforms_world, world_point_clouds, object_part_masks, fixed_link_mask_id)
-            # else:
-            #     scene_flow = np.zeros_like(world_point_clouds)
 
-            
             object_part_masks_old = copy.deepcopy(object_part_masks)
 
             # Reassign the part IDS according to new_link_ids
@@ -532,24 +507,11 @@ def process_data(render_dir_path, cat):
             points_world.append(sampled_position.cpu().squeeze(0).numpy()) # (N_sub, 3)
             grid_coords.append(coords[sampled_pt_idx.cpu().squeeze(0).numpy()])  # (N_sub, 2)
 
-            # per_point_rgb_all.append(per_point_rgbs) # (N_sub, 3)
-            # per_points_all.append(world_point_clouds)
-            # masks.append(mask > 0)
-            # coords_all.append(coords)
-
             # Sample the part IDs
             part_ids = object_part_masks[sampled_pt_idx.cpu().squeeze(0).numpy()]
             point_ids.append(part_ids)  # (N_sub,)
 
             part_ids_old.append(object_part_masks_old[sampled_pt_idx.cpu().squeeze(0).numpy()]) # (N_sub,)
-
-            # Sample the scene flow
-            # if i > 0:
-            #     scene_flow = calculate_scene_flow_2(i, joint_data_gt_augmented, articulations, points_world[i-1], part_ids_old[i-1])
-                
-                
-            #     #scene_flow_sampled = scene_flow[sampled_pt_idx.cpu().squeeze(0).numpy()]  # (N_sub, 3)
-            #     scene_flow_all.append(scene_flow)
 
             if i < len(depth_paths) - 1:
                 scene_flow = calculate_scene_flow_3(artic_cnt, i, joint_art_order, joint_data_gt, articulations, points_world[i], part_ids_old[i])
@@ -560,14 +522,11 @@ def process_data(render_dir_path, cat):
 
             # Calculate forward-backward point tracks and save them
             _, _ = calculate_point_tracks(artic_cnt, render_path, i, joint_art_order, joint_data_gt, articulations, points_world[i], part_ids_old[i])
-                
-        import ipdb; ipdb.set_trace()
 
         points_world = np.stack(points_world, axis=0)  # (T, N, 3)
         grid_coords = np.stack(grid_coords, axis=0)  # (T, N, 2)
         point_ids = np.stack(point_ids, axis=0)  # (T, N)
         scene_flow_all = np.stack(scene_flow_all, axis=0)  # (T, N, 3)
-        #scene_flow_all = np.concatenate([scene_flow_all, np.zeros((1, points_world.shape[1], 3))], axis=0)  # (T, N, 3)
 
 
         np.save(f"{render_path}/grid_coords.npy", grid_coords)
@@ -596,47 +555,27 @@ def process_data(render_dir_path, cat):
         joint_data_gt = np.load(render_path + '/joint_data_gt.npz', allow_pickle=True)
         joint_data_gt_renamed = {}
         for link_name, link_data in articulations.items():
-            if link_data['joint_type'] != 'fixed':
+            if not is_fixed_joint(link_data['joint_type']):
                 joint_name = link_data['joint_name']
                 if joint_name in joint_data_gt.files:
                     mask_id_old = link_data['mask_id']
                     joint_data = joint_data_gt[joint_name].item()
                     # Normalize the pivot point
-                    if joint_data['joint_type'] == 'revolute':
+                    if is_revolute_joint(joint_data['joint_type']) and joint_data.get('pivot_world') is not None:
                         joint_data['pivot_world'] = ( (np.array(joint_data['pivot_world']) - center) / (scale / 2) ).tolist()
 
                     joint_data_gt_renamed[f"joint_{new_link_ids[mask_id_old]}"] = joint_data
                     
         np.savez(render_path + '/joint_data_gt_renamed.npz', **joint_data_gt_renamed)
-            
-        
-        
-        
-        
-        #new_part_masks, sem_masks, joint_bases, joint_axises = get_sem_and_instance_mask(articulations, anno_links, object_part_masks)
-        
-        # if view:
-        #     view_point_clouds(world_point_clouds, per_point_rgbs, joint_bases, joint_axises)
-        #     view_sem_labels(world_point_clouds, sem_masks)
-        #     view_part_labels(world_point_clouds, new_part_masks)
-        # np.savez(save_path + '/{}_{}_{}.npz'.format(object_id, artic_state, view_id),
-        #         pcd_world=world_point_clouds,
-        #         rgbs=per_point_rgbs,
-        #         instance_mask=new_part_masks,
-        #         function_mask=sem_masks,
-        #         extrinsic=camera2world_matrix,
-        #         joint_bases=joint_bases,
-        #         joint_axises=joint_axises)
+        print(f"Finished {render_path}")
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('--urdf_path', default='/data/where2act_original_sapien_dataset/', help='name of the dataset we use')
-    parser.add_argument('--render_dir_path', default='./data/rendered_data/', help='name of the dataset we use')
-    #parser.add_argument('--save_path', default='./train_processed/', help='name of the dataset we use')
-    parser.add_argument('--view_render', default=0, help='name of the dataset we use')
-    parser.add_argument('--ins_list_file', default=0, help='name of the dataset we use')
-    parser.add_argument('--cat', default='globe', help='name of the dataset we use')
+    parser.add_argument('--urdf_path', default='/ssd2/arslan/dataset/sapien/', help='URDF dataset root')
+    parser.add_argument('--render_dir_path', default='./tmp/dataset/', help='Directory with rendered sequences')
+    parser.add_argument('--cat', default='fridge', help='object category')
+    parser.add_argument('--object_id', default='10905', help='object ID')
 
     args = parser.parse_args()
-    process_data(args.render_dir_path, args.cat)
+    process_data(args.render_dir_path, args.cat, args.object_id)
 
