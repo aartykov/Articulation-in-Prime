@@ -14,9 +14,9 @@
 Articulation in Prime predicts joint parameters and part segmentation from a processed monocular video captured with freely moving camera around an articulated object. It discovers articulated parts by fitting and tracking superquadric primitives over the frames. The observed points are first softly assigned to superquadrics, then superquadrics are assigned to the parts.
 
 <p align="center">
-  <video src="docs/assets/res_slid_box.mp4" width="48%" autoplay loop muted playsinline></video>
+  <img src="docs/assets/res_slid_box.webp" width="48%" alt="Sliding box result">
   &nbsp;
-  <video src="docs/assets/res_excavator.mp4" width="48%" autoplay loop muted playsinline></video>
+  <img src="docs/assets/res_excavator.webp" width="48%" alt="Excavator result">
 </p>
 
 # Quickstart
@@ -92,7 +92,9 @@ Visualize fitted superquadrics and part segmentation:
 python visualize.py --exp_name oven --run_id 1
 ```
 
-<video src="docs/assets/Point%20Cloud.mp4" width="720" autoplay loop muted playsinline></video>
+<p align="center">
+  <img src="docs/assets/point_cloud.webp" width="720" alt="Point cloud visualization">
+</p>
 
 ## 4. Evaluate
 If the optimization predicts more than 2 parts, set `--motion_th` to filter extras, or rerun with different hyperparameters.
