@@ -11,7 +11,7 @@ class EvalConfig:
     run_id: str = "1"
     epoch: int = 9900
     exp_name: str = "oven"
-    output_path: str = "./logs/nips_experiments"
+    output_path: str = "./logs"
     data_path: str = "data/oven_101917"
     save_pred_joints: bool = True
     motion_th: float = 0.2 # motion amount threshold to detect dynamic part (in cm/rad)
@@ -101,6 +101,7 @@ def main(cfg: EvalConfig):
         motion_amounts_predicted = motion_amounts[:, joint_dynamic, 0 ]
     else:
         pivot_error = None
+        pivot_pred_unscaled = None
 
         # Unnormalize the predicted translation amounts
         motion_amounts_predicted = motion_amounts[:, joint_dynamic, 0 ] * (scale / 2)  # Assuming the motion amounts are normalized to [-1, 1], scale them to actual units
