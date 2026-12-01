@@ -10,7 +10,7 @@
 </p>
 
 
-# Overview
+# 🔍 Overview
 Articulation in Prime predicts joint parameters and part segmentation from a processed monocular video captured with freely moving camera around an articulated object. It discovers articulated parts by fitting and tracking superquadric primitives over the frames. The observed points are first softly assigned to superquadrics, then superquadrics are assigned to the parts.
 
 <p align="center">
@@ -19,7 +19,7 @@ Articulation in Prime predicts joint parameters and part segmentation from a pro
   <img src="docs/assets/res_excavator.webp" width="48%" alt="Excavator result">
 </p>
 
-# Quickstart
+# 🚀 Quickstart
 ## 1. Install
 
 **Requirements:** Linux, NVIDIA GPU, CUDA 12.x, Python 3.10.
@@ -110,7 +110,7 @@ python evaluate/eval.py \
     --motion_th 0.2
 ```
 
-# Citation
+# 📝 Citation
 
 If you use Articulation in Prime in your research, please cite:
 
@@ -123,7 +123,7 @@ If you use Articulation in Prime in your research, please cite:
 }
 ```
 
-# License
+# 📄 License
 
 The code in this repository is released under the [MIT License](LICENSE).
 
