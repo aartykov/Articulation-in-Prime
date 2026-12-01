@@ -25,7 +25,6 @@ import yaml
 @dataclass
 class TrainConfig:
     run_id: str = "0"
-    #scene_id: str = "scene_din080"
     data_root: str = "data"
     data_id: str = "oven_101917"
     exp_name: str = "oven"
@@ -34,25 +33,24 @@ class TrainConfig:
     end_frame: int = 50
     img_H: int = 512
     img_W: int = 512
-    num_epochs: int = 10_000 #20_000 #10_000
+    num_epochs: int = 10_000 
     num_primitives: int = 10
     num_parts: int = 8
 
-    lr: float = 5e-3 #1e-4 #5e-3 #5e-3
+    lr: float = 5e-3 
     log_interval: int = 100
 
     # Loss configs
     w_sparse_part : float = 0.1
-    w_exist_part : float = 0.05 #0.05 #0.1 #0.05
+    w_exist_part : float = 0.05 
     w_sparse_pr : float = 0.01
-    eps_exist_pr : float = 0.015 #0.015 #0.025
-    w_exist_pr : float = 0.05 #0.01 #0.05
+    eps_exist_pr : float = 0.015 
+    w_exist_pr : float = 0.05
     w_flow : float = 1.0
-    w_point_to_sq : float = 2.0 #1.0#2.0 #1.0 #2.0
-    w_sq_to_point : float = 2.0 #1.0 #2.0 #1.0 #2.0
-    
-    w_smooth : float = 0.1 #0.1
-    w_entropy : float = 0.1 #0.1 #0.5 #0.1
+    w_point_to_sq : float = 2.0 
+    w_sq_to_point : float = 2.0 
+    w_smooth : float = 0.1 
+    w_entropy : float = 0.1 
 
 
 
@@ -68,11 +66,10 @@ class Pipeline(nn.Module):
         
 
         # learnable primitive parameters
-        #num_instances = 8 
         self._num_instances = cfg.num_primitives
         seq_length = seq_len
 
-        #num_parts = 8
+        
         self._num_parts = cfg.num_parts
 
        
@@ -92,11 +89,7 @@ class Pipeline(nn.Module):
         
         self._theta = nn.Parameter(torch.zeros(seq_length-1, (self._num_parts), 1)) # (S-1, P, 1)
         
-        #self._delta_theta = nn.Parameter(torch.zeros(seq_length, (num_instances), 1)) # (S, P, 1)
-
-
-        #self._logits_joint = torch.nn.Parameter(0 * torch.ones(num_instances, 3)) # static, revolute, prismatic
-        
+       
         # Existence probability
         self._alpha = nn.Parameter(torch.ones(self._num_instances) * 0.9)  # (M,) existence probability for each primitive
 
@@ -647,10 +640,9 @@ class Pipeline(nn.Module):
             "t_twist": t_twist, # (S, M, 3)
             "screw": self._screw, # (2*M, 6)
             "theta": self._theta, # (S, P, 1)
-            #"logits_joint": self._logits_joint, # (P, 3)
             'tau': torch.tensor(self._tau), 
             "alpha": self._alpha.sigmoid(), # (M,)
-            #'delta_theta': self._delta_theta, # (S, M, 1)
+            
             
         }
         
@@ -705,7 +697,6 @@ class Pipeline(nn.Module):
             'alloc_matrix_part': alloc_matrix_part, # (M, P)
             "primitive_params": primitive_params,  # dict of (S, M, ...)
             'screw': self._screw, # (M, 6)
-            #'alpha_joint': torch.softmax(self._logits_joint / self._tau, dim=-1), # (P, 3)
             'theta': self._theta, # (S, M, 1)
         }
 
@@ -811,7 +802,7 @@ class Pipeline(nn.Module):
         screw_sq = torch.einsum('mp,pj->mj', alloc_pr_part, screw_part) # (M, P) @ (P, 6) --> (M, 6)
         theta_sq = torch.einsum('mp,spj->smj', alloc_pr_part, _theta) # (M, P) @ (S, P, 1) --> (S, M, 1)
 
-        twist_sq = screw_sq.unsqueeze(0) * theta_sq # (S, M, 6) then multiply by theta (broadcasting over M)
+        twist_sq = screw_sq.unsqueeze(0) * theta_sq # (S, M, 6) 
         
         R_part, t_part = self.exp_se3(twist_part) # (S, P, 3, 3), (S, P, 3)
 

@@ -1,5 +1,14 @@
 <h1 align="center" style="margin-bottom: 0;">Articulation in Prime: Primitive-Based Articulated Object Understanding from a Single Casual Video</h1>
-<h3 align="center" style="margin-top: 0;">NeurIPS 2026</h3>
+<p align="center" style="margin-top: 0.4em; margin-bottom: 0;">
+  <a href="https://aartykov.github.io/">Arslan Artykov</a>,
+  Tom Ravaud,
+  <a href="https://nviolante25.github.io/">Nicolás Violante</a>,
+  <a href="https://vincentlepetit.github.io/">Vincent Lepetit</a>
+</p>
+<p align="center" style="margin-top: 0.2em; margin-bottom: 0;">
+  LIGM, CNRS, Univ Gustave Eiffel, ENPC, Institut Polytechnique de Paris, France
+</p>
+<h3 align="center" style="margin-top: 0.6em;">NeurIPS 2026</h3>
 
 <p align="center">
   <a href="https://aartykov.github.io/Articulation-in-Prime/"><img src="docs/assets/project-page-badge.svg" alt="Project Page" height="36"></a>

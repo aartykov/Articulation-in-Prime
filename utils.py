@@ -26,14 +26,10 @@ def initialize_primitive_scales(point_cloud, num_primitives):
     # Total span in X, Y, Z
     span = bbox_max - bbox_min 
     
-    # Target Scale: ~15% of the total span
-    # This makes the primitives small enough to fit into local features (like handles)
+    
     target_scale = span * 0.05
     
     # Add a tiny bit of random noise
-    # We don't want all 6 primitives to be the exact same size, 
-    # otherwise their gradients might be perfectly identical.
-    # noise shape: (M, 3) between 0.9 and 1.1
     noise = 0.9 + 0.2 * torch.rand((num_primitives, 3)).to(point_cloud.device)
     
     # Broadcast target_scale to (M, 3) and apply noise
@@ -57,13 +53,10 @@ def get_initial_shape_logits(target_eps):
     Inverts the equation: eps = 0.1 + 1.8 * sigmoid(w)
     target_eps: Tensor of target shape parameters in range [0.1, 1.9]
     """
-    # 1. Reverse the scaling and shifting
-    y = (target_eps - 0.1) / 1.8
     
-    # 2. Clamp for mathematical safety (prevents log(0) at exact 0.1 boundaries)
+    y = (target_eps - 0.1) / 1.8
     y = torch.clamp(y, min=1e-6, max=1.0 - 1e-6)
     
-    # 3. Apply the inverse sigmoid (logit function)
     return torch.log(y / (1.0 - y))
 
 

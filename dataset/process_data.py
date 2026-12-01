@@ -12,7 +12,6 @@ import torch
 
 
 def is_revolute_joint(joint_type):
-    """SAPIEN 3 reports revolute joints as 'revolute_unwrapped'."""
     return "revolute" in str(joint_type)
 
 
@@ -143,7 +142,7 @@ def get_sem_and_instance_mask(articulations, anno_links, object_part_masks):
             sem_masks[object_part_masks == part_id] = sem_labels[part_id]
     print("Number of parts: ", np.unique(new_part_masks).shape[0])
     print("Number of joints: ", len(joint_infos) + 1)
-    #assert np.unique(new_part_masks).shape[0] == len(joint_infos) + 1 # NOTE: This assertion may fail if some parts are fully occluded
+   
     sort_instance_masks = np.zeros_like(new_part_masks)
     joint_bases = []
     joint_axises = []
@@ -175,8 +174,7 @@ def calculate_scene_flow(frame_idx_curr, part_transforms_world, world_point_clou
         
         scene_flow[object_part_masks == int(part_id)] = scene_flow_part
 
-        # if part_id == 4 and frame_idx_curr == 4:
-        #     import ipdb; ipdb.set_trace()
+        
         
     return scene_flow
 
@@ -209,12 +207,10 @@ def calculate_scene_flow_2(frame_idx, joint_data_gt, articulations, points, obje
 
 
 def calculate_scene_flow_3(artic_cnt, frame_idx, part_art_order, joint_data_gt, articulations, points, object_part_masks):
-    ARTIC_CNT = artic_cnt #50
-    #tracks_length = 5
+    ARTIC_CNT = artic_cnt 
     N = points.shape[0]
 
-    # 1. Pre-process: Create a mapping of joint_name to its articulation order
-    # part_art_order looks like {'0': 'joint_A', '1': 'joint_B', ...}
+    
     joint_to_order = {v: int(k) for k, v in part_art_order.items()}
 
     def get_joint_state(global_f_idx, joint_name):
@@ -271,68 +267,14 @@ def calculate_scene_flow_3(artic_cnt, frame_idx, part_art_order, joint_data_gt, 
                 
         return new_pts
 
-    # Initialize scene flow array
-    #scene_flow = np.zeros((N, 3))
+    
 
     flow = get_warped_points(frame_idx + 1) - points
     
-
-    # # Calculate tracks
-    # for i in range(tracks_length):
-    #     # Forward: +1, +2, +3, +4, +5
-    #     if frame_idx + (i + 1) < part_art_order.__len__() * ARTIC_CNT:  # Ensure we don't go beyond the last frame
-    #         fwd_tracks[i] = get_warped_points(frame_idx + (i + 1))
-    #         np.save(os.path.join(render_path, "point_tracks", f"{frame_idx:04d}_{frame_idx + (i + 1):04d}.npy"), fwd_tracks[i])
-
-    #     # Backward: -1, -2, -3, -4, -5
-    #     if frame_idx - (i + 1) >= 0:  # Ensure we don't go before the first frame
-    #         bwd_tracks[i] = get_warped_points(frame_idx - (i + 1))
-    #         np.save(os.path.join(render_path, "point_tracks", f"{frame_idx:04d}_{frame_idx - (i + 1):04d}.npy"), bwd_tracks[i])
-
     return flow
 
 
 
-def calculate_point_tracks(frame_idx, part_art_order,  joint_data_gt, articulations, points, object_part_masks):
-    ARTIC_CNT = 50
-    tracks_length = 5
-
-    # Detect the articulating part
-    for k, v in part_art_order.items():
-        order = int(k)
-        if order * ARTIC_CNT <= frame_idx and frame_idx < (order + 1) * ARTIC_CNT:
-            curr_artic_joint = v
-            curr_order = order
-            break
-
-    # Calculate forward tracks starting from the frame_idx
-
-
-    
-    
-    for link_name, link_data in articulations.items():
-        joint_name = link_data['joint_name']
-        if joint_name == curr_artic_joint:
-            joint_data = joint_data_gt[joint_name].item()
-            part_id = link_data['mask_id']    
-            for track_frame_idx in range(frame_idx, frame_idx + tracks_length):
-                axis = np.array(joint_data['axis_world'])
-                axis = axis / (np.linalg.norm(axis) + 1e-6)
-                rel_angle = joint_data['joint_states'][track_frame_idx] - joint_data['joint_states'][frame_idx]
-                if is_revolute_joint(joint_data['joint_type']):
-                    pivot = np.array(joint_data['pivot_world'])
-                    axis_angle = axis * rel_angle
-                    rot = R.from_rotvec(axis_angle)
-                    rot_mat = rot.as_matrix()
-                    points_next = (rot_mat @ (points - pivot).T).T + pivot[None, :]
-                    points[object_part_masks == int(part_id)] = points_next[object_part_masks == int(part_id)]
-                else:
-                    translation = axis * rel_angle
-                    points_next = points + translation
-                    points[object_part_masks == int(part_id)] = points_next[object_part_masks == int(part_id)]
-
-
-    return scene_flow
 
 
 def calculate_point_tracks(artic_cnt, render_path, frame_idx, part_art_order, joint_data_gt, articulations, points, object_part_masks):
@@ -531,7 +473,7 @@ def process_data(render_dir_path, cat, object_id):
 
         np.save(f"{render_path}/grid_coords.npy", grid_coords)
 
-        #NOTE: More robust min-max normalization
+        
         pcd_min = np.percentile(points_world, 1, axis=(0,1))
         pcd_max = np.percentile(points_world, 99, axis=(0,1))
         center = (pcd_max + pcd_min) / 2
@@ -571,7 +513,7 @@ def process_data(render_dir_path, cat, object_id):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('--urdf_path', default='/ssd2/arslan/dataset/sapien/', help='URDF dataset root')
+    parser.add_argument('--urdf_path', default='/partnet', help='URDF dataset root')
     parser.add_argument('--render_dir_path', default='./tmp/dataset/', help='Directory with rendered sequences')
     parser.add_argument('--cat', default='fridge', help='object category')
     parser.add_argument('--object_id', default='10905', help='object ID')

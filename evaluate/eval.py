@@ -122,11 +122,7 @@ def main(cfg: EvalConfig):
     point_labels_gt = np.load(os.path.join(cfg.data_path, "points_world_normalized.npy"))[..., 3] # (S, N)
     labels_pred = W_comb.argmax(axis=-1).astype(np.int64) # (S, N)
     
-    #import ipdb; ipdb.set_trace()
-    # NOTE: GT labels are {0, 1}. 0 for static part, 1 for dynamic part.
-    # labels_pred[labels_pred == 1] = 10
-    # labels_pred[labels_pred == joint_dynamic] = 1
-    # labels_pred[labels_pred != 1] = 0
+    
     labels_pred = (labels_pred == joint_dynamic).astype(np.int64)
 
 

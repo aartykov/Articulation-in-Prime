@@ -60,13 +60,8 @@ def generate_pingpong_trajectory(radius, base_height, height_variation, num_fram
     t = np.linspace(0, num_cycles, num_frames)
     
     if smooth_turnaround:
-        # Cosine wave interpolation
-        # Smoothly oscillates between 0.0 and 1.0
-        # We shift by pi so it starts exactly at 0.0
         fraction = 0.5 - 0.5 * np.cos(t * 2 * np.pi)
     else:
-        # Triangle wave interpolation (Constant Speed)
-        # Linearly bounces back and forth between 0.0 and 1.0
         fraction = 1.0 - 2.0 * np.abs((t % 1.0) - 0.5)
 
     #  Map the 0.0-1.0 fraction to our actual start and end angles
@@ -91,12 +86,10 @@ def generate_sapien_turntable_poses(radius, base_height, height_variation, num_f
     """
     poses_4x4 = []
     
-    # 1. Generate angles for a continuous 360-degree loop
-    #theta = np.linspace(0, 2 * np.pi, num_frames, endpoint=False)
+    
     theta = np.linspace(start_angle, end_angle, num_frames)
     
-    # 2. Calculate the XYZ positions
-    # Circle in the XY plane, with smoothly oscillating Z (height)
+    
     x = radius * np.cos(theta)
     y = radius * np.sin(theta)
     z = base_height + height_variation * np.cos(theta)
@@ -107,12 +100,10 @@ def generate_sapien_turntable_poses(radius, base_height, height_variation, num_f
 
 
 def generate_spiral_trajectory(radius, start_angle, end_angle, start_height, end_height, num_steps, rotations=1):
-    # theta now goes from 0 to (2 * pi * rotations)
-    #theta = np.linspace(0, 2 * np.pi * rotations, num_steps)
     theta = np.linspace(start_angle, end_angle, num_steps)
     x = radius * np.cos(theta)
     y = radius * np.sin(theta)
-    # Linearly interpolate height from start to end
+   
     z = np.linspace(start_height, end_height, num_steps)
     
     return np.vstack([x, y, z]).T
@@ -123,7 +114,7 @@ def generate_circular_trajectory(radius, start_angle, end_angle, num_steps, heig
     theta = np.linspace(start_angle, end_angle, num_steps)
     x = radius * np.cos(theta)
     y = radius * np.sin(theta)
-    z = np.ones(num_steps) * height  # Fixed height (adjust as needed)
+    z = np.ones(num_steps) * height  
     
     # Add small noise to simulate natural hand motion
     x += np.random.normal(0, noise_scale, num_steps)
@@ -135,10 +126,10 @@ def generate_circular_trajectory(radius, start_angle, end_angle, num_steps, heig
 
 def generate_camera_poses(item, num_steps=11, traj_type='pinpong'):
     if item == "drawer" or item == 'fridge' or item == 'table' or item == 'oven' or item == 'washer' or item == 'phone' or item == 'stapler' or item == 'camera' or item == 'bucket' or item == 'faucet' or item == 'CoffeMachine':
-        radius_min, radius_max = 4.0, 6.0 #2.0, 3.0 
-        r = 4.5 #np.random.uniform(radius_min, radius_max)
-        height_min, height_max = 1.0, 3.0 #1.0, 2.5
-        height = 2.0 #np.random.uniform(height_min, height_max)
+        radius_min, radius_max = 4.0, 6.0 
+        r = np.random.uniform(radius_min, radius_max)
+        height_min, height_max = 1.0, 3.0
+        height = np.random.uniform(height_min, height_max)
         
         front_left_min = 90   # Left side of front
         front_left_max = 155   # 
@@ -146,36 +137,36 @@ def generate_camera_poses(item, num_steps=11, traj_type='pinpong'):
         front_right_max = 155  #
 
         # Choose direction (left-to-right or right-to-left)
-        direction = 1 #np.random.choice([-1, 1])
+        direction = np.random.choice([-1, 1])
 
         if direction == 1:  # Left to right movement
             start_angle = np.random.uniform(np.deg2rad(front_left_min), np.deg2rad(front_left_max)) * direction
-            rot_angle = np.deg2rad(110) #np.random.uniform(np.deg2rad(45), np.deg2rad(80)) * direction  # Move rightward
+            rot_angle = np.random.uniform(np.deg2rad(45), np.deg2rad(80)) * direction  # Move rightward
         else:  # Right to left movement
             start_angle = np.random.uniform(np.deg2rad(front_right_min), np.deg2rad(front_right_max)) * direction
-            rot_angle = np.deg2rad(210) #np.random.uniform(np.deg2rad(45), np.deg2rad(80)) * direction  # Move leftward
+            rot_angle = np.random.uniform(np.deg2rad(45), np.deg2rad(80)) * direction  # Move leftward
 
         end_angle = start_angle + rot_angle
     
     elif item == 'laptop' or item == 'suitcase' or item == 'blade' or item == 'scissors' or item == 'eyeglasses' or item == 'usb' or item == 'display' or item == 'lighter' or item == 'fan' or item == 'bottle' or item == 'globe' or item == 'lamp':
         radius_min, radius_max = 3.5, 4.5 #3.0
-        r = 5.5 #np.random.uniform(radius_min, radius_max)
-        height_min, height_max = 1.0, 2.5 #1.5, 2.5
-        height = 2.5 #np.random.uniform(height_min, height_max)
-        direction = 1 #np.random.choice([-1, 1]) # direction of the cam motion
-        start_angle = np.deg2rad(70) #np.random.uniform(np.deg2rad(90), np.deg2rad(155)) * direction
-        rot_angle = np.random.uniform(np.deg2rad(70), np.deg2rad(270)) * direction #np.random.uniform(np.deg2rad(50), np.deg2rad(120)) * direction
-        end_angle = start_angle + rot_angle #np.random.uniform(np.deg2rad(180), np.deg2rad(225))
+        r = np.random.uniform(radius_min, radius_max)
+        height_min, height_max = 1.0, 2.5 
+        height = np.random.uniform(height_min, height_max)
+        direction = np.random.choice([-1, 1]) # direction of the cam motion
+        start_angle = np.deg2rad(70) 
+        rot_angle = np.random.uniform(np.deg2rad(70), np.deg2rad(270)) * direction 
+        end_angle = start_angle + rot_angle 
 
     elif item == 'box':
-        radius_min, radius_max = 4.0, 5.0 #3.0
+        radius_min, radius_max = 4.0, 5.0 
         r = np.random.uniform(radius_min, radius_max)
-        height_min, height_max = 2.0, 3.5 #1.5, 2.5
+        height_min, height_max = 2.0, 3.5 
         height = np.random.uniform(height_min, height_max)
         direction = np.random.choice([-1, 1]) # direction of the cam motion
         start_angle = np.random.uniform(np.deg2rad(60), np.deg2rad(155)) * direction
-        rot_angle = np.random.uniform(np.deg2rad(150), np.deg2rad(200)) * direction #np.random.uniform(np.deg2rad(50), np.deg2rad(120)) * direction
-        end_angle = start_angle + rot_angle #np.random.uniform(np.deg2rad(180), np.deg2rad(225))
+        rot_angle = np.random.uniform(np.deg2rad(150), np.deg2rad(200)) * direction 
+        end_angle = start_angle + rot_angle 
 
 
         
@@ -336,17 +327,6 @@ def change_image_background(object_mask_ids, mask_map, rgb_image):
 
 
 def get_gt_joint_data(mv_joint):
-    # Get the global pose of the child link
-    #child_link_pose = mv_joint.get_child_link().get_pose()
-    #parent_link_pose = mv_joint.get_parent_link().get_pose()
-
-    # The joint's pose relative to the child link
-    #joint_local_pose = mv_joint.get_pose_in_child()
-    #joint_local_pose = mv_joint.get_pose_in_parent()
-
-    # Transform the local joint origin to world space
-    #joint_world_pose = parent_link_pose.transform(joint_local_pose)
-
     joint_world_pose = mv_joint.get_parent_link().entity_pose * mv_joint.get_pose_in_parent()
 
     if "revolute" in str(mv_joint.type):
@@ -354,10 +334,8 @@ def get_gt_joint_data(mv_joint):
     else:
         pivot_world = None
 
-    # The axis of rotation/translation in world coordinates
-    # SAPIEN joints always operate on their LOCAL X-AXIS [1, 0, 0]
-    # We extract the first column of the rotation matrix to get the X-direction
-    axis_world = joint_world_pose.to_transformation_matrix()[:3, 0] #[:3, :3] @ np.array([1, 0, 0])  #[:3, 0]
+    
+    axis_world = joint_world_pose.to_transformation_matrix()[:3, 0] 
 
     joint_data = dict()
     joint_data["joint_type"] = normalize_joint_type(mv_joint.type)
@@ -434,7 +412,7 @@ def render_data(args, urdf_path, cat, save_path):
                 max_angles.append(0)
             else:
                 max_angles.append(np.random.randint(int(args.min_limits.split(',')[i]), int(args.max_limits.split(',')[i])) / 180 * np.pi)
-        max_angles = [-90 / 180 * np.pi]#, 90 / 180 * np.pi, 40 / 180 * np.pi, 40 / 180 * np.pi]
+        max_angles = [-90 / 180 * np.pi]
         ARTIC_CNT = int(args.num_frames)
         num_joints = num_moving_joints 
         print(num_joints)
@@ -470,24 +448,16 @@ def render_data(args, urdf_path, cat, save_path):
         render_cnt = 0
         joint_data_gt = dict()
         joint_art_queue = dict() # joint articulation queue
-        #part_transforms_world = dict() # store the world transform of each part for all articulation states and scene flow calculation
         part_transforms_world = {joint.get_child_link().get_name(): [] for joint in moving_joints}
         for j, mv_joint in enumerate(moving_joints):
             joint_art_queue[j] = mv_joint.name
-            #print('Before Motion: ', moving_joints[0].get_parent_link().pose)
-            #import ipdb; ipdb.set_trace()
-            part_transforms = []
+            
             joint_states = []
             for artic_state_id in range(ARTIC_CNT):
-                #for render_view_id in range(5):
-                #phi = np.random.uniform(150, 210)  # yaw
-                #theta = np.random.uniform(50, 80)  # pitch
-                #distance = np.random.uniform(4.5, 5.0)
-                cam_pos = cam_poses[render_cnt] #get_cam_pos_fix(theta, phi, distance)
+                cam_pos = cam_poses[render_cnt] 
                 #import ipdb; ipdb.set_trace()
                 mat44 = set_scene(camera_mount_actor, cam_pos, 512, 512)
                 # Articulate the robot
-                #print("Processing articulation state {} and view {}".format(artic_state_id, render_view_id))
                 motion_amount = steeringAngleArray[artic_state_id, j]
                 #print('Joint name: ', mv_joint.name)
                 robot = set_joint_articulation(robot, mv_joint, motion_amount)
@@ -496,8 +466,6 @@ def render_data(args, urdf_path, cat, save_path):
                 scene.step()
                 scene.update_render()
                 camera.take_picture()
-                
-                #import ipdb; ipdb.set_trace()
 
                 intrinsic_matrix = camera.get_intrinsic_matrix()
                 rgba = np.asarray(camera.get_picture("Color"))
@@ -508,16 +476,6 @@ def render_data(args, urdf_path, cat, save_path):
                 camera2world_matrix = get_camera_pos_mat(camera)
                 part_mask_image = get_seg_mask(camera)
                 print("Unique part ids in the segmentation map: ", np.unique(part_mask_image))
-                #result["part_mask_map"] = part_mask_image.astype(np.uint8)
-                #view_save_path = os.path.join(artic_path, str(render_view_id))
-                #print('Saving to {}'.format(save_path))
-                #os.makedirs(view_save_path, exist_ok=True)
-                #np.savez(view_save_path + '/' + 'render.npz', **result)
-                """
-                articulation_information = get_link_name_and_mask_id(robot)
-                with open(render_path + '/' + 'articulation.json', 'w') as f:
-                    json.dump(articulation_information, f)
-                """
                 # Save RGB, depth, and mask images
                 white = np.ones_like(rgb)
                 mask_fg = (part_mask_image > 0)[..., None]
@@ -550,25 +508,14 @@ def render_data(args, urdf_path, cat, save_path):
                     part_transforms_world[joint.get_child_link().get_name()].append(clink_pose.to_transformation_matrix().tolist())
             
             
-            
-            #part_transforms_world[mv_joint.get_child_link().get_name()] = part_transforms
-            
-            
             # Store the ground truth joint data for this joint
             joint_data = get_gt_joint_data(mv_joint)
             joint_data_gt[mv_joint.name] = joint_data
 
-            
-            #print('After Motion: ', moving_joints[0].get_parent_link().pose)
-            #import ipdb; ipdb.set_trace()
-
-
+        
             joint_data_gt[mv_joint.name]['joint_states'] = joint_states
 
         
-        #import ipdb; ipdb.set_trace()
-        
-    
         
         # Save the gt joint data
         np.savez(os.path.join(render_path, 'joint_data_gt.npz'), **joint_data_gt)
@@ -617,7 +564,7 @@ def render_data(args, urdf_path, cat, save_path):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('--urdf_path', default='/ssd2/arslan/dataset/sapien/', help='name of the dataset we use')
+    parser.add_argument('--urdf_path', default='/partnet', help='name of the dataset we use')
     parser.add_argument('--save_path', default='./tmp/dataset/', help='name of the dataset we use')
     parser.add_argument('--cat', default='fridge', help='name of the object')
     parser.add_argument('--object_id', default='10905', help='object ID')
