@@ -59,11 +59,20 @@ Dataset page: [artykov96/Articulation_in_Prime_Dataset](https://huggingface.co/d
 
 Training needs at least `points_world_normalized.npy`, `scene_flow.npy`, `cam_poses.npy`, `intrinsic_matrix.npy`, and `scale_center.npz` per sequence.
 
-### Or build a custom sequence
+### Or build a custom sequence from PartNet-Mobility objects
 
-1. Render with `render_dataset/render_data.py` 
-2. Process with `render_dataset/process_data.py`
+1. Render RGB, depth, and binary object masks with `dataset/render_data.py`
+2. Process the rendered data and create a normalized point cloud sequence with `dataset/process_data.py`
 
+### Real-world sequences
+
+To run AiP on real-world sequences, first estimate a world pointmap and camera parameters with an off-the-shelf geometric foundation model (e.g. VGGT), object masks with SAM2, and scene flow with GMSF. Then process the raw data with:
+
+```bash
+python dataset/process_real_data.py --data_path /path/to/sequence
+```
+
+`process_real_data.py` expects `pointmap.npy`, `masks/*.png`, and `camera/*.npz` per sequence. Don't forget to normalize scene flow using the saved `scale_center.npz` (divide by `scale / 2`, same as the synthetic pipeline).
 
 ## 3. Run Training
 Create a config similar to `configs/oven.yaml`, then:

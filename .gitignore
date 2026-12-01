@@ -16,3 +16,4 @@ data/
 *.sh
 run_scripts.txt
 *.pdf
+*.key
