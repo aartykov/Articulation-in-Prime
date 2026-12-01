@@ -13,6 +13,11 @@
 # Overview
 Articulation in Prime predicts joint parameters and part segmentation from a processed monocular video captured with freely moving camera around an articulated object. It discovers articulated parts by fitting and tracking superquadric primitives over the frames. The observed points are first softly assigned to superquadrics, then superquadrics are assigned to the parts.
 
+<p align="center">
+  <video src="docs/assets/res_slid_box.mp4" width="48%" autoplay loop muted playsinline></video>
+  &nbsp;
+  <video src="docs/assets/res_excavator.mp4" width="48%" autoplay loop muted playsinline></video>
+</p>
 
 # Quickstart
 ## 1. Install
@@ -75,7 +80,7 @@ python dataset/process_real_data.py --data_path /path/to/sequence
 `process_real_data.py` expects `pointmap.npy`, `masks/*.png`, and `camera/*.npz` per sequence. After processing the data, run GMSF on the normalized point cloud sequence.
 
 ## 3. Run Training
-Create a config similar to `configs/oven.yaml`, then:
+Create a config file similar to `configs/oven.yaml`, then:
 
 ```bash
 python train.py --config configs/oven.yaml
@@ -86,6 +91,8 @@ Visualize fitted superquadrics and part segmentation:
 ```bash
 python visualize.py --exp_name oven --run_id 1
 ```
+
+<video src="docs/assets/Point%20Cloud.mp4" width="720" autoplay loop muted playsinline></video>
 
 ## 4. Evaluate
 If the optimization predicts more than 2 parts, set `--motion_th` to filter extras, or rerun with different hyperparameters.
