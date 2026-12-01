@@ -2,7 +2,8 @@
 __pycache__/
 *.pyc
 logs/
-*.mp4
+voda.mp4
+aip_teaser.mp4
 *.ipynb
 .teaser/
 .tmp/
