@@ -72,7 +72,7 @@ To run AiP on real-world sequences, first estimate a world pointmap and camera p
 python dataset/process_real_data.py --data_path /path/to/sequence
 ```
 
-`process_real_data.py` expects `pointmap.npy`, `masks/*.png`, and `camera/*.npz` per sequence. Don't forget to normalize scene flow using the saved `scale_center.npz` (divide by `scale / 2`, same as the synthetic pipeline).
+`process_real_data.py` expects `pointmap.npy`, `masks/*.png`, and `camera/*.npz` per sequence. After processing the data, run GMSF on the normalized point cloud sequence.
 
 ## 3. Run Training
 Create a config similar to `configs/oven.yaml`, then:
