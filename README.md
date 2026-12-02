@@ -98,7 +98,7 @@ python train.py --config configs/oven.yaml
 Visualize fitted superquadrics and part segmentation:
 
 ```bash
-python visualize.py --exp_name oven --run_id 1
+python visualize.py --exp_name oven --run_id 0
 ```
 
 <p align="center">

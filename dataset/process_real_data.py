@@ -47,7 +47,7 @@ def main(data_path, num_points=2048):
     grid_coords = np.stack(grid_coords, axis=0)  # (T, N_sub, 2)
 
     # Save pixel coords of the sampled points
-    np.save(os.path.join(data_path, "grid_coords.npy", grid_coords))
+    np.save(os.path.join(data_path, "grid_coords.npy"), grid_coords)
 
     # Save cam parameters
     camera_paths = sorted(glob(os.path.join(data_path, "camera", "*.npz")), key=sort_key)
@@ -75,7 +75,7 @@ def main(data_path, num_points=2048):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--data_path', default='./data', help='real-world data path')
-    parser.add_argument('--num_points', default='2048', help='num of points to sample')
+    parser.add_argument('--num_points', default='2048', type=int, help='num of points to sample')
     
     args = parser.parse_args()
     main(args.data_path, args.num_points)

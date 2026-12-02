@@ -77,8 +77,8 @@ class Pipeline(nn.Module):
         self._alpha_part = nn.Parameter(torch.ones(self._num_parts) * 0.9)  # (P,) existence probability for each part
 
 
-        # Init SQ as cylinders
-        self._scale = initialize_primitive_scales(point_cloud.reshape(-1, 3), self._num_instances) # dummy point cloud for scale initialization, will be overridden by actual point cloud stats in the first optimization step
+        # Init SQ 
+        self._scale = initialize_primitive_scales(point_cloud.reshape(-1, 3), self._num_instances) 
         self._shape = initialize_primitive_shapes(self._num_instances) # (M, 2)
         
         self._init_translation = nn.Parameter(torch.randn(self._num_instances, 3) * 0.1)  # (M, 3)
@@ -177,33 +177,6 @@ class Pipeline(nn.Module):
         normal = normal / (normal.norm(dim=-1, keepdim=True) + eps)
         return normal  # (S, M, K, 3)
     
-    @staticmethod
-    def _superquadic_implicit(
-        coord: torch.Tensor,  # (S, M, K, M, T, 3)
-        shape: torch.Tensor,  # (S, M, 2)
-        scale: torch.Tensor,  # (S, M, 3)
-    ) -> torch.Tensor:  # (S, M, K, M, T)
-        x, y, z = coord.unbind(-1)  # (S, M, K, M, T)
-
-        eps1, eps2 = shape[..., 0], shape[..., 1]  # (S, M)
-        sx, sy, sz = scale[..., 0], scale[..., 1], scale[..., 2] # (S, M)
-        eps1, eps2 = (
-            eps1[:, None, None, :, None],
-            eps2[:, None, None, :, None],
-        )  # (S, 1, 1, M, 1)
-        sx, sy, sz = (
-            sx[:, None, None, :, None],
-            sy[:, None, None, :, None],
-            sz[:, None, None, :, None],
-        )  # (S, 1, 1, M, 1)
-        
-        # we use abs() because x ** y is not defined for negative x and float y
-        term_x = safe_pow((x / sx).abs(), 2 / eps2)
-        term_y = safe_pow((y / sy).abs(), 2 / eps2)
-        term_z = safe_pow((z / sz).abs(), 2 / eps1)
-        # (S, M, K, M, T)
-
-        return safe_pow(term_x + term_y, eps2 / eps1) + term_z  # (S, M, K, M, T)
     
     @staticmethod
     def _parametric_superquadric(
@@ -1007,7 +980,6 @@ if __name__ == "__main__":
         
         # tensorboard logging
         for loss_name, loss_value in losses.items():
-            #print(loss_name)
             writer.add_scalar(f"loss/{loss_name}", loss_value.item(), epoch)
         writer.add_scalar("lr", optimizer.param_groups[0]["lr"], epoch)
         

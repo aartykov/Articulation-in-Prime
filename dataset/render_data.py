@@ -173,7 +173,7 @@ def generate_camera_poses(item, num_steps=11, traj_type='pinpong'):
         
 
     # Generate camera trajectory
-    if traj_type == 'pinpong':
+    if traj_type == 'pingpong':
         cam_positions = generate_pingpong_trajectory(r, height, 2, num_steps, start_angle, end_angle, num_cycles=1, smooth_turnaround=True)
     elif traj_type == 'turntable':
         cam_positions = generate_sapien_turntable_poses(r, height, 2, num_steps, start_angle, end_angle)
@@ -573,7 +573,7 @@ if __name__ == '__main__':
     parser.add_argument('--min_limits', default='30', help='min articulation amounts')
     parser.add_argument('--max_limits', default='50', help='max articulation amounts')
     parser.add_argument('--min_angles', default='0', help='min articulation angles')
-    parser.add_argument('--traj_type', default='pinpong', help='camera trajectory type')
+    parser.add_argument('--traj_type', default='pingpong', help='camera trajectory type')
     parser.add_argument('--num_frames', default='25', help='number of frames to generate')
    
     args = parser.parse_args()
