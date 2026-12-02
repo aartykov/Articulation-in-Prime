@@ -1,0 +1,471 @@
+/* Visual system borrowed from MoGe-4D (split title, TL;DR, slate buttons)
+   and JEPA4R (blue accent, bordered video cards, task tabs). */
+
+:root {
+  --ink: #9a7400;
+  --body: #000000;
+  --mute: #000000;
+  --line: #eeeeee;
+  --paper: #ffffff;
+  --canvas: #ffffff;
+  --accent: #ffd21e;
+  --accent-ink: #1a1400;
+  --accent-soft: #fff8d6;
+}
+
+body {
+  background: var(--canvas) !important;
+  color: var(--body);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.65;
+}
+
+.title {
+  color: var(--ink);
+}
+
+.content {
+  color: var(--body);
+  line-height: 1.7;
+}
+
+.aip-nav {
+  background: rgba(255, 255, 255, 0.92);
+  border-bottom: 1px solid var(--line);
+  box-shadow: none;
+}
+
+.aip-brand {
+  color: var(--ink) !important;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.aip-nav .navbar-item {
+  color: var(--body);
+  font-weight: 500;
+  font-size: 0.92rem;
+}
+
+.aip-nav .navbar-item:hover,
+.aip-nav .navbar-item:focus {
+  color: var(--ink);
+  background: transparent;
+}
+
+#top.hero,
+#top .hero-body {
+  background: var(--canvas);
+}
+
+.publication-title {
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.03em;
+  color: var(--ink) !important;
+  font-size: clamp(1.85rem, 4.2vw, 2.85rem) !important;
+  line-height: 1.12 !important;
+  margin-bottom: 1.1rem !important;
+}
+
+.title-accent {
+  color: #b8860b;
+}
+
+.publication-authors {
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 1.05rem !important;
+  font-weight: 600;
+  color: #806000 !important;
+}
+
+.publication-authors a {
+  color: #806000 !important;
+  font-weight: 600;
+}
+
+.publication-authors a:hover {
+  color: var(--ink) !important;
+}
+
+.author-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.35rem 1.75rem;
+}
+
+.venue-line {
+  display: inline-block;
+  margin: 0.95rem 0 0;
+  padding: 0.45rem 1.25rem;
+  border-radius: 999px;
+  background: #9a7400;
+  color: #fff;
+  font-size: 1.35rem;
+  font-weight: 750;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+}
+
+.resource-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.35rem;
+}
+
+.resource-links .link-block {
+  display: flex;
+  align-items: center;
+  margin: 0;
+}
+
+.resource-links .link-block a {
+  margin: 0;
+}
+
+.aip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  height: 46px;
+  padding: 0 1.05rem;
+  border-radius: 0.8rem;
+  font-size: 0.92rem;
+  font-weight: 650;
+  line-height: 1;
+  border: 1px solid transparent;
+  box-sizing: border-box;
+}
+
+.aip-btn-primary {
+  background: #9a7400;
+  color: #fff !important;
+  box-shadow: 0 1px 2px rgba(26, 20, 0, 0.12);
+}
+
+.aip-btn-primary:hover {
+  background: #806000;
+  color: #fff !important;
+}
+
+.aip-btn-soon {
+  background: #fff;
+  color: var(--mute);
+  border-color: var(--line);
+  cursor: default;
+}
+
+.aip-btn .icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
+.aip-btn svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.tldr {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  max-width: 46rem;
+  margin: 1.6rem auto 0;
+  padding: 1.15rem 1.25rem;
+  text-align: left;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+}
+
+.tldr-badge {
+  flex: none;
+  margin: 0.12rem 0 0;
+  padding: 0.28rem 0.5rem;
+  border-radius: 0.4rem;
+  background: #9a7400;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1.6;
+}
+
+.tldr p {
+  margin: 0;
+  color: var(--body);
+  font-size: 0.98rem;
+  line-height: 1.6;
+}
+
+.tldr strong {
+  color: var(--ink);
+}
+
+.examples {
+  padding-top: 0.5rem;
+}
+
+.promo-video {
+  max-width: 820px;
+  margin: 0 auto 2.25rem;
+}
+
+.promo-video video {
+  width: 100%;
+  border-radius: 12px;
+  background: #0f172a;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+}
+
+.teaser-caption,
+.section-lead {
+  margin: 0.7rem auto 0;
+  max-width: 46rem;
+  text-align: center;
+  color: var(--mute);
+  font-size: 0.95rem;
+}
+
+.section-lead.has-text-left,
+.has-text-left.section-lead {
+  text-align: left;
+  margin-left: 0;
+}
+
+.examples h2 {
+  margin-top: 0.25rem;
+}
+
+.video-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.1rem;
+}
+
+.video-grid figure {
+  width: calc((100% - 2rem) / 3);
+}
+
+.video-grid figure,
+.result-figure {
+  margin: 0;
+  padding: 0.35rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+}
+
+.video-grid video,
+.result-figure video,
+.result-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.video-grid figcaption,
+.result-figure figcaption {
+  margin: 0.4rem 0.25rem 0.3rem;
+  color: var(--mute);
+  font-size: 0.85rem;
+  text-align: center;
+  line-height: 1.45;
+}
+
+.result-figure {
+  margin-top: 0.4rem;
+}
+
+.result-figure figcaption {
+  text-align: left;
+  padding: 0.15rem 0.45rem 0.4rem;
+}
+
+.section h2.title,
+.section h3.title {
+  color: var(--ink);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.why-card {
+  background: var(--paper);
+  border: 2.5px solid #c9b06a;
+  border-radius: 12px;
+}
+
+.why-card h3 {
+  color: var(--ink);
+}
+
+.why-card p {
+  color: var(--mute);
+}
+
+.stat {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.stat-value {
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--accent);
+  font-weight: 750;
+}
+
+.table-wrap {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+}
+
+.aip-table .is-ours td {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.task-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.85rem 0 0.9rem;
+}
+
+.task-tabs button {
+  appearance: none;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid #ead98a;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font: 500 0.82rem/1.4 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  cursor: pointer;
+}
+
+.task-tabs button:hover {
+  background: var(--accent-soft);
+  border-color: #e0c25a;
+}
+
+.task-tabs button[aria-selected="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.task-panel[hidden] {
+  display: none !important;
+}
+
+#architecture {
+  width: 100%;
+  height: auto;
+}
+
+#bibtex-block,
+#BibTeX pre {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--body);
+}
+
+#copy-bibtex {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 1px solid var(--accent);
+  font-weight: 650;
+}
+
+#copy-bibtex:hover {
+  background: #ff9d00;
+  color: var(--accent-ink);
+}
+
+.publication-pitch,
+.stat-label,
+.aip-table th,
+.table-note,
+.result-label,
+.footer .icon-link {
+  color: var(--body);
+}
+
+.result-label {
+  background: #fff;
+  border-top-color: var(--line);
+}
+
+a {
+  color: var(--ink);
+}
+
+a:hover {
+  color: #6e5200;
+}
+
+.bibtex-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+
+.bibtex-bar .title {
+  grid-column: 2;
+  justify-self: center;
+}
+
+#copy-bibtex {
+  grid-column: 3;
+  justify-self: end;
+}
+
+.footer {
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+}
+
+#top,
+#examples,
+#abstract,
+#method,
+#results,
+#References,
+#BibTeX {
+  scroll-margin-top: 4.25rem;
+}
+
+@media (max-width: 900px) {
+  .video-grid figure {
+    width: calc((100% - 1rem) / 2);
+  }
+}
+
+@media (max-width: 640px) {
+  .tldr {
+    flex-direction: column;
+  }
+
+  .video-grid figure {
+    width: 100%;
+  }
+}

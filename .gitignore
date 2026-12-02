@@ -1,0 +1,10 @@
+.claude/
+.cursor/
+.history/
+.tmp/
+tmp/
+aip_teaser.mp4
+Articulation_in_Prime_NeurIPS2026_poster.key
+*.ipynb
+voda.mp4
+*.key

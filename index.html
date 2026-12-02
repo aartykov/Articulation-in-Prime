@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!-- Google tag (gtag.js) -->
+  <!-- <script async src="https://www.googletagmanager.com/gtag/js?id=G-EBQX1Z64RS"></script>
+  <script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-EBQX1Z64RS');
+  </script> -->
+  
+  <meta charset="utf-8">
+  <meta name="description"
+        content="Articulation in Prime: Primitive-Based Articulated
+                Object Understanding from a Single Casual Video">
+  <meta name="keywords" content="Articulation in Prime, articulated object, superquadrics">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Articulation in Prime: Primitive-Based Articulated
+          Object Understanding from a Single Casual Video</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,560;8..60,650&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="./static/css/bulma-carousel.min.css">
+  <link rel="stylesheet" href="./static/css/bulma-slider.min.css">
+  <link rel="stylesheet" href="./static/css/fontawesome.all.min.css">
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+  <link rel="stylesheet" href="./static/css/aip.css">
+  <link rel="icon" href="./static/images/favicon.svg?v=2" type="image/svg+xml">
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script defer src="./static/js/fontawesome.all.min.js"></script>
+  <script src="./static/js/bulma-carousel.min.js"></script>
+  <script src="./static/js/bulma-slider.min.js"></script>
+  <script src="./static/js/index.js"></script>
+
+
+  <style>
+    .mySlides0, .mySlides1 {
+    display: none;
+  }
+  
+
+
+  .mySlides0 {
+    display: none;
+    width: 100%;
+  }
+
+  .slideshow-container {
+    position: relative;
+    margin: auto;
+  }
+
+  /* Position the buttons outside the card */
+  .prev, .next {
+    cursor: pointer;
+    position: absolute;
+    top: 50%;
+    width: 36px;
+    height: 36px;
+    margin-top: -18px;
+    color: #143028;
+    font-weight: bold;
+    font-size: 18px;
+    line-height: 36px;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 1px 6px rgba(20, 48, 40, 0.16);
+    transition: 0.2s ease;
+    border-radius: 50%;
+    user-select: none;
+    z-index: 100;
+  }
+
+  .next {
+    right: 10px;
+  }
+
+  .prev {
+    left: 10px;
+  }
+
+  .dot0, .dot1 {
+    cursor: pointer;
+    height: 11px;
+    width: 11px;
+    margin: 0 4px;
+    background-color: #c5d5ce;
+    border-radius: 50%;
+    display: inline-block;
+    transition: background-color 0.2s ease;
+  }
+
+  .dot0.active, .dot1.active,
+  .dot0:hover, .dot1:hover {
+    background-color: #0f6e56;
+  }
+</style>
+
+
+
+</head>
+<body class="has-navbar-fixed-top">
+
+<nav class="navbar is-fixed-top aip-nav" role="navigation" aria-label="page">
+  <div class="navbar-brand">
+    <a class="navbar-item aip-brand" href="#top">AiP</a>
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </a>
+  </div>
+  <div class="navbar-menu">
+    <div class="navbar-end">
+      <a class="navbar-item" href="#top">Overview</a>
+      <a class="navbar-item" href="#examples">Examples</a>
+      <a class="navbar-item" href="#method">Method</a>
+      <a class="navbar-item" href="#results">Results</a>
+      <a class="navbar-item" href="#BibTeX">Citation</a>
+    </div>
+  </div>
+</nav>
+
+<!-- <nav class="navbar" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </a>
+  </div>
+  <div class="navbar-menu">
+    <div class="navbar-start" style="flex-grow: 1; justify-content: center;">
+      <a class="navbar-item" href="https://keunhong.com">
+      <span class="icon">
+          <i class="fas fa-home"></i>
+      </span>
+      </a>
+
+      <div class="navbar-item has-dropdown is-hoverable">
+        <a class="navbar-link">
+          More Research
+        </a>
+        <div class="navbar-dropdown">
+          <a class="navbar-item" href="https://hypernerf.github.io">
+            HyperNeRF
+          </a>
+          <a class="navbar-item" href="https://nerfies.github.io">
+            Nerfies
+          </a>
+          <a class="navbar-item" href="https://latentfusion.github.io">
+            LatentFusion
+          </a>
+          <a class="navbar-item" href="https://photoshape.github.io">
+            PhotoShape
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</nav> -->
+
+
+<section class="hero" id="top">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-1 publication-title">Articulation in Prime:<br>
+            <span class="title-accent">Primitive-Based Articulated Object Understanding from a Single Casual Video</span>
+          </h1>
+
+          <!-- <div class="is-size-5 publication-authors">
+            <span class="author-block">CVPR 2024</span>
+        </div> -->
+          <div class="is-size-5 publication-authors author-row">
+            <span class="author-block">
+              <a href="https://aartykov.github.io/">Arslan Artykov</a>
+            </span>
+            <span class="author-block">Tom Ravaud</span>
+            <span class="author-block">
+              <a href="https://nviolante25.github.io/">Nicolás Violante</a>
+            </span>
+            <span class="author-block">
+              <a href="https://vincentlepetit.github.io/">Vincent Lepetit</a>
+            </span>
+          </div>
+
+          <div class="is-size-5 publication-authors">
+            <span class="author-block">LIGM, CNRS, Univ Gustave Eiffel, ENPC, Institut Polytechnique de Paris, France</span>
+          </div>
+          <p class="venue-line">NeurIPS 2026</p>
+
+          <div class="column has-text-centered">
+            <div class="publication-links resource-links">
+              <!-- PDF Link. -->
+<!--               <span class="link-block">
+                <a href="./MoDA.pdf"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="fas fa-file-pdf"></i>
+                  </span>
+                  <span>Paper</span>
+                </a>
+              </span> -->
+              <span class="link-block">
+                <a href="https://arxiv.org/abs/2605.18645"
+                   class="aip-btn aip-btn-primary">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                  <span>arXiv</span>
+                </a>
+              </span>
+                
+              <!-- Video Link. -->
+              <!-- <span class="link-block">
+                <a href="https://www.youtube.com/watch?v=6f-lyqLMbRc"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="fab fa-youtube"></i>
+                  </span>
+                  <span>Video</span>
+                </a>
+              </span> -->
+                
+              <!-- Code Link. -->
+              <span class="link-block">
+                <span class="aip-btn aip-btn-soon" title="Code will be released with the paper">
+                  <span class="icon">
+                    <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
+                      <path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+                    </svg>
+                  </span>
+                  <span>Code · Coming soon</span>
+                </span>
+              </span>
+              <span class="link-block">
+                <a href="https://huggingface.co/datasets/artykov96/Articulation_in_Prime_Dataset"
+                   class="aip-btn aip-btn-primary"
+                   title="Download AiP-synth and AiP-real on Hugging Face">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                    <path d="M12.025 1.13c-5.77 0-10.449 4.647-10.449 10.378 0 1.112.178 2.181.503 3.185.064-.222.203-.444.416-.577a.96.96 0 0 1 .524-.15c.293 0 .584.124.84.284.278.173.48.408.71.694.226.282.458.611.684.951v-.014c.017-.324.106-.622.264-.874s.403-.487.762-.543c.3-.047.596.06.787.203s.31.313.4.467c.15.257.212.468.233.542.01.026.653 1.552 1.657 2.54.616.605 1.01 1.223 1.082 1.912.055.537-.096 1.059-.38 1.572.637.121 1.294.187 1.967.187.657 0 1.298-.063 1.921-.178-.287-.517-.44-1.041-.384-1.581.07-.69.465-1.307 1.081-1.913 1.004-.987 1.647-2.513 1.657-2.539.021-.074.083-.285.233-.542.09-.154.208-.323.4-.467a1.08 1.08 0 0 1 .787-.203c.359.056.604.29.762.543s.247.55.265.874v.015c.225-.34.457-.67.683-.952.23-.286.432-.52.71-.694.257-.16.547-.284.84-.285a.97.97 0 0 1 .524.151c.228.143.373.388.43.625l.006.04a10.3 10.3 0 0 0 .534-3.273c0-5.731-4.678-10.378-10.449-10.378M8.327 6.583a1.5 1.5 0 0 1 .713.174 1.487 1.487 0 0 1 .617 2.013c-.183.343-.762-.214-1.102-.094-.38.134-.532.914-.917.71a1.487 1.487 0 0 1 .69-2.803m7.486 0a1.487 1.487 0 0 1 .689 2.803c-.385.204-.536-.576-.916-.71-.34-.12-.92.437-1.103.094a1.487 1.487 0 0 1 .617-2.013 1.5 1.5 0 0 1 .713-.174m-10.68 1.55a.96.96 0 1 1 0 1.921.96.96 0 0 1 0-1.92m13.838 0a.96.96 0 1 1 0 1.92.96.96 0 0 1 0-1.92M8.489 11.458c.588.01 1.965 1.157 3.572 1.164 1.607-.007 2.984-1.155 3.572-1.164.196-.003.305.12.305.454 0 .886-.424 2.328-1.563 3.202-.22-.756-1.396-1.366-1.63-1.32q-.011.001-.02.006l-.044.026-.01.008-.03.024q-.018.017-.035.036l-.032.04a1 1 0 0 0-.058.09l-.014.025q-.049.088-.11.19a1 1 0 0 1-.083.116 1.2 1.2 0 0 1-.173.18q-.035.029-.075.058a1.3 1.3 0 0 1-.251-.243 1 1 0 0 1-.076-.107c-.124-.193-.177-.363-.337-.444-.034-.016-.104-.008-.2.022q-.094.03-.216.087-.06.028-.125.063l-.13.074q-.067.04-.136.086a3 3 0 0 0-.135.096 3 3 0 0 0-.26.219 2 2 0 0 0-.12.121 2 2 0 0 0-.106.128l-.002.002a2 2 0 0 0-.09.132l-.001.001a1.2 1.2 0 0 0-.105.212q-.013.036-.024.073c-1.139-.875-1.563-2.317-1.563-3.203 0-.334.109-.457.305-.454m.836 10.354c.824-1.19.766-2.082-.365-3.194-1.13-1.112-1.789-2.738-1.789-2.738s-.246-.945-.806-.858-.97 1.499.202 2.362c1.173.864-.233 1.45-.685.64-.45-.812-1.683-2.896-2.322-3.295s-1.089-.175-.938.647 2.822 2.813 2.562 3.244-1.176-.506-1.176-.506-2.866-2.567-3.49-1.898.473 1.23 2.037 2.16c1.564.932 1.686 1.178 1.464 1.53s-3.675-2.511-4-1.297c-.323 1.214 3.524 1.567 3.287 2.405-.238.839-2.71-1.587-3.216-.642-.506.946 3.49 2.056 3.522 2.064 1.29.33 4.568 1.028 5.713-.624m5.349 0c-.824-1.19-.766-2.082.365-3.194 1.13-1.112 1.789-2.738 1.789-2.738s.246-.945.806-.858.97 1.499-.202 2.362c-1.173.864.233 1.45.685.64.451-.812 1.683-2.896 2.322-3.295s1.089-.175.938.647-2.822 2.813-2.562 3.244 1.176-.506 1.176-.506 2.866-2.567 3.49-1.898-.473 1.23-2.037 2.16c-1.564.932-1.686 1.178-1.464 1.53s3.675-2.511 4-1.297c.323 1.214-3.524 1.567-3.287 2.405.238.839 2.71-1.587 3.216-.642.506.946-3.49 2.056-3.522 2.064-1.29.33-4.568 1.028-5.713-.624"/>
+                  </svg>
+                  <span>Dataset</span>
+                </a>
+              </span>
+            </div>
+
+            <div class="tldr">
+              <span class="tldr-badge">TL;DR</span>
+              <p>
+                <strong>Articulation in Prime</strong> reconstructs an object's parts and joints from a <strong>single casual video</strong> captured with <strong>large camera motion</strong>, without needing category labels.
+                It replaces fragile point tracks with <strong>superquadric primitives</strong>, which are grouped into parts connected by revolute or prismatic joints.
+                A visibility-aware fitting step accounts for occlusion. We also introduce the <strong>AiP-synth</strong> and <strong>AiP-real</strong> datasets, which feature challenging camera motion, and show that our method outperforms prior approaches under <strong>large camera motion</strong>.
+              </p>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section examples" id="examples">
+  <div class="container is-max-desktop">
+    <div class="promo-video">
+      <video id="teaser-video" autoplay muted loop playsinline>
+        <source src="./img/teaser_results.mp4" type="video/mp4">
+      </video>
+      <p class="teaser-caption">Predicted articulated part segmentations and joint parameters from a single casually captured video.</p>
+    </div>
+    <h2 class="title is-3 has-text-centered">Examples</h2>
+    <p class="section-lead">Each clip is a casually captured sequence from AiP-real dataset. Red arrows represent joint axes.</p>
+    <div class="video-grid">
+      <figure>
+        <video autoplay controls muted loop playsinline>
+          <source src="./img/res_chair.mp4" type="video/mp4">
+        </video>
+        <figcaption>Chair</figcaption>
+      </figure>
+      <figure>
+        <video autoplay controls muted loop playsinline>
+          <source src="./img/res_gobe.mp4" type="video/mp4">
+        </video>
+        <figcaption>Globe</figcaption>
+      </figure>
+      <figure>
+        <video autoplay controls muted loop playsinline>
+          <source src="./img/res_slid_box.mp4" type="video/mp4">
+        </video>
+        <figcaption>Sliding Box</figcaption>
+      </figure>
+      <figure>
+        <video autoplay controls muted loop playsinline>
+          <source src="./img/res_excavator.mp4" type="video/mp4">
+        </video>
+        <figcaption>Excavator</figcaption>
+      </figure>
+      <figure>
+        <video autoplay controls muted loop playsinline>
+          <source src="./img/res_box.mp4" type="video/mp4">
+        </video>
+        <figcaption>Box</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+
+<section class="section" id="abstract">
+  <div class="container is-max-desktop">
+    <!-- Abstract. -->
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            Retrieving the 3D kinematics of articulated objects from monocular video is a fundamental challenge in computer vision. 
+            Existing methods rely on complex video setups or cues such as long-term point tracking or wide-baseline matching, but are frequently brittle under severe occlusions, rapid camera ego-motion, or weak local features. 
+            Learning-based methods, meanwhile, struggle to generalize beyond their training categories. We propose a category-agnostic optimization framework that treats articulated object understanding as a primitive-fitting problem. 
+            Geometric primitives serve as a proxy representation that avoids the pitfalls of unstable point tracks; a novel mechanism organizes them into coherent parts constrained by revolute and prismatic joints. 
+            Our formulation jointly optimizes part segmentation and joint parameters, recovering complex kinematics from a single casually captured video. A visibility-aware procedure handles partial observations and occlusions inherent to real-world data.
+            We also propose the AiP-synth and AiP-real benchmarks, featuring significant camera motion and heavy occlusions, and outperform existing methods.
+             
+		  </p>
+        </div>
+      </div>
+    </div>
+    <!--/ Abstract. -->
+
+    <div class="why-grid">
+      <article class="why-card">
+        <h3>Tracking primitives, not points</h3>
+        <p>Tracking superquadric primitives instead of individual points is more practical, because the symmetric shape of a superquadric naturally fills in geometry that is hidden from view.</p>
+      </article>
+      <article class="why-card">
+        <h3>Articulated part discovery</h3>
+        <p>Points are softly assigned to primitives, and primitives are in turn softly assigned to parts linked by revolute or prismatic joints.</p>
+      </article>
+      <article class="why-card">
+        <h3>Occlusion handling</h3>
+        <p>A visibility-aware objective keeps partial views from breaking the kinematic fit.</p>
+      </article>
+    </div>
+
+    <!-- Paper video. -->
+    <!-- <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Video</h2>
+	      <div class="columns is-centered has-text-centered">
+          <div class="column">
+        <div class="youtube">
+          <iframe width="930" height="525" class="elementor-video-iframe" src="https://www.youtube.com/embed/6f-lyqLMbRc?si=qsOWyhjxujh6TXmN" 
+　　　　　　frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
+       </iframe>
+
+        </div> 
+		  </div> 
+		      </div> 
+      </div>
+    </div> -->
+    <!--/ Paper video. -->
+  </div>
+
+<!--   	<center><h1>Video</h1></center>
+        <table align="center" width="700px">
+            <tbody><tr>
+
+                    <td align="center" width="700px">
+			<center>
+			    <iframe width="930" height="525" src="https://www.youtub" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </center>
+                </td>
+        </tr></tbody></table>
+	<hr> -->
+
+  <!-- Paper poster -->
+    <!-- <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Poster</h2>
+     <div class="columns is-centered has-text-centered">
+          <div class="column">
+            <div class="publication-img">
+              <img id="architecture" src="./img/cvpr2024-poster_v2.png" style="width:1000px; margin-top:10px;margin-bottom:-20px;"/>
+            </div>
+          </div>
+        </div>
+      <div class="content has-text-justified">
+            <p>
+
+            </p>
+        </div>
+      </div>
+    </div> -->
+    <!--/ Paper video. -->
+  </div>
+</section>
+  
+<!-- Highlights. -->
+<!-- <section class="hero is-light is-small">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered" style="margin-top: 10px; margin-bottom: 0px;">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Highlights</h2>
+        <div class="content has-text-justified">
+            <p>
+             Propose neural dual quaternion blend skinning (<b>NeuDBS</b>) as our deformation model to replace LBS, which can resolve the skin-collapsing artifacts.
+              <br><br>    
+              Introduce a <b>texture filtering</b> approach for texture rendering that effectively minimizes the impact of noisy colors outside target deformable objects.
+              <br><br>    
+              Formulate the 2D-3D matching as an <b>optimal transport</b> problem that helps to refine the bad segmentation obtained from a off-the-shelf method and predict the consistent 3D shape.
+              <br><br>
+            </p>
+        </div>
+      </div>
+    </div>
+</section> -->
+
+  <!-- comparison. -->
+        <section class="section" id="method">
+  <div class="container is-max-desktop">
+
+    <div class="columns is-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3 has-text-centered">Method Overview</h2>
+        
+        <div class="columns is-centered has-text-centered">
+          <div class="column">
+            <div class="publication-img">
+              <img id="architecture" src="./img/overview.svg" alt="Depth maps from a video are fit with superquadric parts and joint axes."/>
+            </div>
+          </div>
+        </div>
+        <div class="content has-text-justified">
+          <p>
+            Given a sequence of depth maps and camera poses extracted from a video, we backproject the frames into a sequence of partial point clouds in world coordinates. 
+            We jointly optimize a set of superquadric primitives and part assignments, where each primitive is softly assigned to a part via a differentiable allocation, and each part carries its own joint parameters (revolute or prismatic) and per-timestep motion amounts. 
+            The optimization is driven by reconstruction and scene flow losses, with regularization encouraging a sparse part and primitive decomposition.
+          </p>
+        </div>
+        <div class="promo-video">
+          <video id="method-overview-video" autoplay muted loop playsinline>
+            <source src="./img/Point%20Cloud.mp4" type="video/mp4">
+          </video>
+          <p class="teaser-caption">During optimization, we fit superquadrics to the observed point cloud sequence to discover articulated parts.</p>
+        </div>
+  </div>
+    </div></section>
+  <!--/ comparison. -->
+
+
+
+
+                                        <!-- RESULTS -->
+  <section class="section" id="results">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-full-width">
+        
+        <!-- Main Title -->
+        <h2 class="title is-3">Results</h2>
+        <div class="content has-text-justified">
+          <p>
+            We evaluate our method on the public Video2Articulation-S [3] and Arti4D [2] datasets. Additionally, we introduce AiP-synth and AiP-real, which are composed of challenging sequences captured with aggressive camera motion.
+          </p>
+        </div>
+
+        <h3 class="title is-4" style="text-align: left; padding-bottom: 10px">Quantitative Results on the AiP-real Dataset</h3>
+        <div class="table-wrap">
+          <table class="table is-fullwidth is-hoverable aip-table">
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>mIoU ↑</th>
+                <th>Axis ↓ (°)</th>
+                <th>Position ↓ (cm)</th>
+                <th>Type acc. ↑</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Articulate-Anything [1]</td>
+                <td>N/A</td>
+                <td>90.00</td>
+                <td>28.45</td>
+                <td>50.0</td>
+              </tr>
+              <tr>
+                <td>Video2Articulation [3]</td>
+                <td>0.38</td>
+                <td>41.38</td>
+                <td>44.04</td>
+                <td>80.0</td>
+              </tr>
+              <tr>
+                <td>ReArt [4]</td>
+                <td>0.35</td>
+                <td>81.25</td>
+                <td>100.0</td>
+                <td>0.00</td>
+              </tr>
+              <tr>
+                <td>Artipoint [2]</td>
+                <td>N/A</td>
+                <td>40.98</td>
+                <td>24.96</td>
+                <td>75.0</td>
+              </tr>
+              <tr class="is-ours">
+                <td>Ours</td>
+                <td>0.86</td>
+                <td>6.53</td>
+                <td>3.27</td>
+                <td>100.0</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">
+          The numbers are the Mean column of Table 2. N/A means the method does not predict that metric.
+          On AiP-synth revolute joints, our axis error is 0.52° ± 1.38° and joint-type accuracy is 100% (Table 1).
+        </p> 
+
+        <h3 class="title is-4 has-text-left">Qualitative Results</h3>
+        <p class="section-lead has-text-left">We compare with Articulate-Anything [1], Artipoint [2], Video2Articulation [3], and ReArt [4]. Select a benchmark to switch the view.</p>
+        <div class="task-tabs" role="tablist" aria-label="Qualitative results">
+          <button type="button" role="tab" aria-selected="true" data-panel="panel-real">AiP-real</button>
+          <button type="button" role="tab" aria-selected="false" data-panel="panel-arti4d">Arti4D</button>
+          <button type="button" role="tab" aria-selected="false" data-panel="panel-synth">AiP-synth</button>
+          <button type="button" role="tab" aria-selected="false" data-panel="panel-sq">Superquadrics</button>
+        </div>
+        <div id="panel-real" class="task-panel">
+          <figure class="result-figure">
+            <video autoplay loop controls muted playsinline>
+              <source src="./img/real_qual_results.mp4" type="video/mp4">
+            </video>
+            <figcaption><strong>AiP-real.</strong> Red arrows denote predicted joint axes. '×' means the method fails.</figcaption>
+          </figure>
+        </div>
+        <div id="panel-arti4d" class="task-panel" hidden>
+          <figure class="result-figure">
+            <img src="./img/arti4d_res.png" alt="Qualitative results on Arti4D" />
+            <figcaption><strong>Arti4D.</strong> Red, green, and blue arrows denote Ours, Artipoint, and Ground-Truth joint axes.</figcaption>
+          </figure>
+        </div>
+        <div id="panel-synth" class="task-panel" hidden>
+          <figure class="result-figure">
+            <video autoplay loop controls muted playsinline>
+              <source src="./img/synthetic_comp.mp4" type="video/mp4">
+            </video>
+            <figcaption><strong>AiP-synth.</strong> Comparisons against the same baselines.</figcaption>
+          </figure>
+        </div>
+        <div id="panel-sq" class="task-panel" hidden>
+          <p class="section-lead has-text-left">Primitives also explain the result: parts can gather several superquadrics when one shape is not enough.</p>
+          <div class="task-tabs" role="tablist" aria-label="Superquadric datasets">
+            <button type="button" role="tab" aria-selected="true" data-panel="panel-sq-synth">AiP-synth</button>
+            <button type="button" role="tab" aria-selected="false" data-panel="panel-sq-real">AiP-real</button>
+          </div>
+          <div id="panel-sq-synth" class="task-panel">
+            <figure class="result-figure">
+              <img src="./img/synth_sq_res.png" alt="Fitted superquadrics on AiP-synth" />
+              <figcaption><strong>AiP-synth.</strong> Red arrows denote predicted joint axes.</figcaption>
+            </figure>
+          </div>
+          <div id="panel-sq-real" class="task-panel" hidden>
+            <figure class="result-figure">
+              <img src="./img/real_sq_res.png" alt="Fitted superquadrics on AiP-real" />
+              <figcaption><strong>AiP-real.</strong> Red arrows denote predicted joint axes.</figcaption>
+            </figure>
+          </div>
+        </div>
+
+
+      </div> <!-- End Column -->
+    </div> <!-- End Columns -->
+  </div> <!-- End Container -->
+</section>
+
+
+       
+        
+        
+
+    
+
+
+
+
+
+        
+
+
+<section class="section" id="References">
+  <div class="container is-max-desktop content">
+    <h2 class="title has-text-centered">References</h2>
+    <ol>
+      <li>
+        Le, L., Xie, J., Liang, W., Wang, H.J., Yang, Y., Ma, Y.J., Vedder, K., Krishna, A., Jayaraman,
+        D., Eaton, E.: Articulate-Anything: Automatic Modeling of Articulated Objects via a Vision-
+        Language Foundation Model. In: <em>International Conference for Learning Representations (2024)</em>
+      </li>
+      <li>
+        Werby, A., Buechner, M., Roefer, A., Huang, C., Burgard, W., Valada, A.: Articulated Object
+        Estimation in the Wild. In: <em>CoRL (2025)</em>
+      </li>
+      <li>
+        Peng, W., Lv, J., Lu, C., Savva, M.: iTACO: Interactable Digital Twins of Articulated Objects
+        from Casually Captured RGBD Videos. In: <em>International Conference on 3D Vision (2026)</em>
+      </li>
+      <li>
+        Liu, S., Gupta, S., Wang, S.: Building Rearticulable Models for Arbitrary 3D Objects from 4D
+        Point Clouds. In: <em>Conference on Computer Vision and Pattern Recognition (2023)</em>
+      </li>
+      <!-- Add more <li> items for additional references -->
+    </ol>
+  </div>
+</section>
+
+  
+<!-- comparison. -->
+<!-- <section class="section">
+  <div class="container is-max-desktop">
+
+    <div class="columns is-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3 has-text-centered">Results</h2>
+		<div class="content has-text-justified">
+          <p>
+            We compare our method against ReArt[3], Articulate-Anything[1], Video2Articulation[4], and Artipoint[2].
+          </p>
+        </div>
+		<h2 class="title is-4">Synthetic Data Results</h2>
+      
+        <div class="content has-text-centered">
+          <video id="replay-video"
+                 autoplay
+       			 loop
+			     controls
+                 muted
+                 preload
+                 playsinline
+                 width="100%">
+            <source src="./img/real_objects.mp4"
+                    type="video/mp4">
+          </video>
+        </div>
+
+		<h2 class="title is-4">Real Data Results</h2>
+		<div class="content has-text-centered">
+          <video id="replay-video"
+                 autoplay
+			     loop
+			     controls
+                 muted
+                 preload
+                 playsinline
+                 width="100%">
+            <source src="./img/synthetic_comparison.mp4"
+                    type="video/mp4">
+          </video>
+        </div>
+		  
+        <div class="content has-text-justified">
+
+        </div>
+      </div>
+    </div></section> -->
+        <!--/ comparison. -->
+
+
+
+
+
+
+
+	
+  
+    <!-- comparison. -->
+      <!-- <section class="section">
+  <div class="container is-max-desktop">
+
+    <div class="columns is-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Downstream Application</h2>
+        <div class="content has-text-justified">
+          <p>
+          Given joint parameters and part labels of an object as an output of our method, we can obtain the full digital twin by optimizing 2D/3D Gaussians.
+          </p>
+        </div>
+        <div class="content has-text-centered">
+          <video id="replay-video" autoplay muted loop playsinline
+                 autoplay
+			     loop
+			     controls
+                 muted
+                 preload
+                 playsinline
+                 width="90%">
+            <source src="./img/gaussian_video.mp4"
+                    type="video/mp4">
+          </video>
+        </div>
+        <div class="content has-text-justified">
+
+        </div>
+      </div>
+    </div></section> -->
+        <!--/ comparison. -->
+  
+       
+
+
+    <!-- Concurrent Work. -->
+    <!-- <section class="section">
+  <div class="container is-max-desktop">
+
+    <div class="columns is-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Related Links</h2>
+          
+          <div class="content has-text-justified">
+            <p>
+        <b>Modeling general articulated objects:</b></p>
+            <p>
+            <a href="https://jitengmu.github.io/A-SDF/">A-SDF: Learning Disentangled Signed Distance Functions
+for Articulated Shape Representation</a>
+          </p>
+          <p>
+            <a href="https://weify627.github.io/nasam/">Self-supervised Neural Articulated Shape and Appearance Models</a>
+      </p><p>
+            <a href="https://3dlg-hcvc.github.io/paris/">PARIS: Part-level Reconstruction and Motion Analysis for Articulated Objects</a>
+          </p>
+        </div>
+        
+        <div class="content has-text-justified">
+          <p>
+        <b>Modeling articulated objects (humans, animals, etc) from videos:</b></p>
+          <p>
+            <a href="https://banmo-www.github.io/">BANMo: Building Animatable 3D Neural Models from Many Casual Videos</a>
+            </p>
+          <p>
+            <a href="https://chaoyuesong.github.io/MoDA/">MoDA: Modeling Deformable 3D Objects from Casual Videos</a>
+          </p><p>
+            <a href="https://gengshan-y.github.io/rac-www/">RAC: Reconstructing Animatable Categories from Videos</a>
+          </p>
+          </div>
+      </div>
+    </div>
+    
+
+  </div>
+</section> -->
+
+
+
+
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <div class="bibtex-bar">
+      <h2 class="title has-text-centered">Citation</h2>
+      <button type="button" class="button is-small is-rounded" id="copy-bibtex">Copy</button>
+    </div>
+    <pre id="bibtex-block"><code>@inproceedings{artykov2026AiP,
+  title={Articulation in Prime: Primitive-Based Articulated Object Understanding from a Single Casual Video},
+  author={Artykov, Arslan and Ravaud, Tom and Violante, Nicolás and Lepetit, Vincent},
+  booktitle={Advances in Neural Information Processing Systems (NeurIPS)},
+  year={2026}
+}</code></pre>
+  </div>
+</section>
+
+
+<footer class="footer">
+  <div class="container">
+<!--     <div class="content has-text-centered">
+      <a class="icon-link"
+         href="./static/videos/nerfies_paper.pdf">
+        <i class="fas fa-file-pdf"></i>
+      </a>
+      <a class="icon-link" href="https://github.com/keunhong" class="external-link" disabled>
+        <i class="fab fa-github"></i>
+      </a>
+    </div> -->
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content">
+          <p>
+            This website is licensed under a <a rel="license"
+                                                href="http://creativecommons.org/licenses/by-sa/4.0/">Creative
+            Commons Attribution-ShareAlike 4.0 International License</a>.
+          </p>
+          <p>
+            Website source code based on the <a href="https://nerfies.github.io/"> Nerfies</a> project page. If you want to reuse their <a
+              href="https://github.com/nerfies/nerfies.github.io">source code</a>, please credit them appropriately.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+
+
+
+
+
+<!-- Move this right before </body> -->
+<!-- <script>
+  let slideIndex = [1];
+  let slideId = ["mySlides0"];
+  let dotId = ["dot0"];
+
+  // Initialize the slideshow
+  showSlides(1, 0);
+
+  function plusSlides(no, n) {
+    showSlides(slideIndex[no] += n, no);
+  }
+
+  function currentSlide(no, n) {
+    showSlides(slideIndex[no] = n, no);
+  }
+
+  function showSlides(n, no) {
+    let i;
+    let x = document.getElementsByClassName(slideId[no]);
+    let dots = document.getElementsByClassName(dotId[no]);
+    if (n > x.length) {slideIndex[no] = 1}    
+    if (n < 1) {slideIndex[no] = x.length}
+    for (i = 0; i < x.length; i++) {
+       x[i].style.display = "none";  
+    }
+    for (i = 0; i < dots.length; i++) {
+       dots[i].className = dots[i].className.replace(" active", "");
+    }
+    if (x.length > 0) {
+      x[slideIndex[no]-1].style.display = "block";  
+      if (dots.length > 0) {
+        dots[slideIndex[no]-1].className += " active";
+      }
+    }
+  }
+</script> -->
+
+<!-- Javascript Functions -->
+<script type="text/javascript">
+  // slideIndex[0] is for the first slideshow, slideIndex[1] is for the second
+let slideIndex = [1, 1]; 
+let slideId = ["mySlides0", "mySlides1"];
+let dotId = ["dot0", "dot1"];
+
+if (document.getElementsByClassName("mySlides0").length) showSlides(1, 0);
+if (document.getElementsByClassName("mySlides1").length) showSlides(1, 1);
+
+document.querySelectorAll(".task-tabs").forEach(function (tablist) {
+  tablist.addEventListener("click", function (event) {
+    var button = event.target.closest("button[data-panel]");
+    if (!button || !tablist.contains(button)) return;
+    tablist.querySelectorAll("button[data-panel]").forEach(function (tab) {
+      var selected = tab === button;
+      tab.setAttribute("aria-selected", selected ? "true" : "false");
+      var panel = document.getElementById(tab.getAttribute("data-panel"));
+      if (panel) panel.hidden = !selected;
+    });
+  });
+});
+
+function plusSlides(no, n) {
+  showSlides(slideIndex[no] += n, no);
+}
+
+function currentSlide(no, n) {
+  showSlides(slideIndex[no] = n, no);
+}
+
+function showSlides(n, no) {
+  let i;
+  let x = document.getElementsByClassName(slideId[no]);
+  let dots = document.getElementsByClassName(dotId[no]);
+  if (n > x.length) {slideIndex[no] = 1}    
+  if (n < 1) {slideIndex[no] = x.length}
+  for (i = 0; i < x.length; i++) {
+     x[i].style.display = "none";  
+  }
+  for (i = 0; i < dots.length; i++) {
+     dots[i].className = dots[i].className.replace(" active", "");
+  }
+  x[slideIndex[no]-1].style.display = "block";  
+  if(dots.length > 0) {
+    dots[slideIndex[no]-1].className += " active";
+  }
+}
+
+document.getElementById("copy-bibtex").addEventListener("click", function () {
+  var text = document.querySelector("#bibtex-block code").innerText;
+  var button = this;
+  navigator.clipboard.writeText(text).then(function () {
+    button.textContent = "Copied";
+    setTimeout(function () { button.textContent = "Copy"; }, 1600);
+  });
+});
+</script>
+
+
+
+</body>
+</html>
